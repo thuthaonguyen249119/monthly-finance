@@ -96,7 +96,7 @@ Mỗi thay đổi đụng tới tiền MUST trả lời trong báo cáo: *Khoả
 ## 8. Security Rules
 - Mặc định từ chối; mọi action trừ `auth.login` cần phiên hợp lệ.
 - Không hard-code API key, token, mật khẩu, bản băm mật khẩu, secret, ID spreadsheet.
-- Không bí mật trong frontend hay repo. `web/` được publish công khai qua repo Public; repo `monthly-finance` là Private nhưng vẫn không chứa bí mật hay dữ liệu thật.
+- Không bí mật trong frontend hay repo (repo `monthly-finance` là **Public**, D-15; ai cũng đọc được cả lịch sử).
 - Không log token, email, body, số tiền.
 - Chống XSS và formula injection.
 - Dữ liệu thật chỉ ở PROD; DEV dùng dữ liệu giả có gắn `[TEST]`.

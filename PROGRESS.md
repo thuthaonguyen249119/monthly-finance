@@ -7,7 +7,7 @@
 Phase 1 Technical Foundation. Phase 0 đã xong (M0, 30/11/2026); T-101 xong.
 
 ## 3. Last Updated
-30/11/2026 (Session #3, T-101)
+30/11/2026 (Session #4, T-102)
 
 ## 4. Completed Tasks
 
@@ -18,7 +18,9 @@ Phase 1 Technical Foundation. Phase 0 đã xong (M0, 30/11/2026); T-101 xong.
 | T-101 Khởi tạo repo | 30/11/2026 | `.gitignore` + khung thư mục; `git check-ignore` trên 11 file thử đều bị bỏ qua (TASKS T-101) |
 
 ## 5. In-Progress Tasks
-Không có.
+| Task | Tình trạng |
+|---|---|
+| T-102 Publish trang trống | Workflow và test cục bộ xong; chờ người dùng bật Pages (Source: GitHub Actions), merge vào `main`, báo kết quả SETUP_GUIDE Phần 2 |
 
 ## 6. Blocked Tasks
 Không có. T-102 và T-105 đủ phụ thuộc; các task khác đang chờ phụ thuộc.
@@ -36,9 +38,11 @@ Không có. T-102 và T-105 đủ phụ thuộc; các task khác đang chờ ph�
 | KI-07 | Màu, font là PROPOSED; mã màu Amazon lấy từ nguồn bên thứ ba | OQ-06 |
 | KI-08 | SETUP_GUIDE chưa được chạy thử | Cập nhật trong T-101 đến T-201 |
 | KI-09 | Đăng nhập bằng mật khẩu: không có xác minh 2 bước cho app; ai biết URL cũng thử đoán được; khóa tạm có thể chặn nhầm chủ sở hữu | ADR-004, R-06; cụm mật khẩu dài, checklist 13.3 |
-| KI-10 | Repo Public chứa `web/` có thể lệch bản với repo private | T-102 (OQ-09), R-10 |
+| KI-10 | Repo Public chứa `web/` có thể lệch bản với repo private | **Không còn 30/11/2026** (D-15: một repo) |
+| KI-15 | Commit `d0ad254` ghi email Gmail thật của người dùng ở phần tác giả; repo Public nên ai cũng thấy. Không sửa được nếu không viết lại lịch sử | Người dùng bật "Keep my email addresses private" cho commit sau; viết lại lịch sử chỉ khi người dùng yêu cầu |
+| KI-16 | Phiên bản action trong `pages.yml` là bản mới nhất lúc tra (30/11/2026), AI chưa đối chiếu ghi chú thay đổi của từng bản | Lần chạy đầu ở T-102 |
 | KI-11 | CONSTRUCTIONS.txt (instruction của người dùng, AI không tự sửa) còn ghi "Repo là PUBLIC", "bản trong Project là bản chuẩn", "KHÔNG commit 7 file khi OQ-05 chưa quyết định" — đã lệch với D-10, D-11 | Người dùng tự cập nhật CONSTRUCTIONS.txt |
-| KI-12 | 7 tài liệu đã được commit vào repo (commit `d0ad254`) trước khi chốt OQ-05; khi đó repo có thể đang Public | Repo đã chuyển Private; OQ-05 chốt giữ tài liệu trong repo private. Lịch sử cũ không thể thu hồi nếu đã có người tải về |
+| KI-12 | *(cập nhật 30/11/2026: repo nay Public theo D-15, tài liệu công khai có chủ đích, gồm tên ngân hàng ở PRD 7.1, TC-06, TC-07)* 7 tài liệu đã được commit vào repo (commit `d0ad254`) trước khi chốt OQ-05; khi đó repo có thể đang Public | Repo đã chuyển Private; OQ-05 chốt giữ tài liệu trong repo private. Lịch sử cũ không thể thu hồi nếu đã có người tải về |
 
 ## 8. Decisions Made
 
@@ -58,14 +62,16 @@ Không có. T-102 và T-105 đủ phụ thuộc; các task khác đang chờ ph�
 | 30/11/2026 | D-12 | Đăng nhập bằng mật khẩu riêng thay Sign in with Google (thay OQ-04) | Người dùng (T-002) |
 | 30/11/2026 | D-13 | `start_month` chọn trong Cài đặt, mặc định 2026-12; không nhập lịch sử (OQ-02) | Người dùng (T-002) |
 | 30/11/2026 | D-14 | Duyệt A-01…A-09 (A-01 bản sửa) và ADR-003…ADR-011 (OQ-07) | Người dùng (T-002) |
+| 30/11/2026 | D-15 | Repo `monthly-finance` chuyển Public; Pages publish trực tiếp, chỉ `web/`; thay D-10 (phần Private), D-11, ADR-011; OQ-09 không còn áp dụng | Người dùng (T-102) |
 
-Chưa duyệt: mọi design token, mã màu, font, icon (OQ-06, DESIGN); các tham số ghi `PROPOSED` trong ARCHITECTURE 12.2 (số vòng băm, độ dài mật khẩu tối thiểu, ngưỡng khóa tạm) sẽ chốt ở T-104. Câu hỏi còn mở: OQ-01, OQ-03, OQ-06, OQ-08, OQ-09.
+Chưa duyệt: mọi design token, mã màu, font, icon (OQ-06, DESIGN); các tham số ghi `PROPOSED` trong ARCHITECTURE 12.2 (số vòng băm, độ dài mật khẩu tối thiểu, ngưỡng khóa tạm) sẽ chốt ở T-104. Câu hỏi còn mở: OQ-01, OQ-03, OQ-06, OQ-08.
 
 ## 9. Files Changed
 
 | Ngày | File | Thay đổi |
 |---|---|---|
 | 30/11/2026 | PRD.md, ARCHITECTURE.md, DESIGN.md, RULES.md, TASKS.md, PROGRESS.md, SETUP_GUIDE.md | Tạo mới, phiên bản 0.1 |
+| 30/11/2026 | .github/workflows/pages.yml, web/index.html, .gitignore, README.md, PRD.md, ARCHITECTURE.md, SETUP_GUIDE.md, RULES.md, TASKS.md, PROGRESS.md | T-102: một repo Public (D-15), workflow Pages, trang trống |
 | 30/11/2026 | .gitignore, README.md, web/, apps-script/, tests/ (.gitkeep), TASKS.md, PROGRESS.md | T-101: khung repo |
 | 30/11/2026 | PRD.md, ARCHITECTURE.md, DESIGN.md, RULES.md, TASKS.md, PROGRESS.md, SETUP_GUIDE.md | T-002: ghi quyết định D-10…D-14; đổi đăng nhập sang mật khẩu; hai repo; trạng thái A-xx, OQ, ADR |
 
@@ -89,11 +95,11 @@ Chưa duyệt: mọi design token, mã màu, font, icon (OQ-06, DESIGN); các th
 Giới hạn: kiểm tra tự động chỉ xét cấu trúc, mã và vài phép tính. Tính nhất quán nghiệp vụ do tác giả tự rà, chưa có người độc lập duyệt. Sơ đồ Mermaid chưa được render thử.
 
 ## 11. Next Recommended Task
-**T-102: Publish trang trống lên Pages** qua repo Public riêng. Trước tiên phải chốt OQ-09 (tên repo Public, cách đồng bộ `web/`). T-105 (khung test DomainCalc) cũng đủ phụ thuộc và không cần người dùng thao tác.
+Hoàn tất **T-102**: người dùng làm SETUP_GUIDE Phần 2 và gửi kết quả bước 3, 4, 5. Trong lúc chờ, **T-105** (khung test DomainCalc) đủ phụ thuộc. T-103 chỉ bắt đầu khi T-102 DONE.
 
 ## 12. Session Handoff Notes
 - Đọc theo thứ tự: RULES → PROGRESS → TASKS → PRD → ARCHITECTURE/DESIGN.
-- T-002 đã xong (30/11/2026). Đăng nhập là **mật khẩu riêng** (ARCH 12.2), không phải Google. Repo `monthly-finance` là Private; `web/` publish qua repo Public riêng (OQ-09 chốt ở T-102).
+- T-002 đã xong (30/11/2026). Đăng nhập là **mật khẩu riêng** (ARCH 12.2), không phải Google. Repo `monthly-finance` là **Public** (D-15); Pages chỉ publish `web/` qua `pages.yml`.
 - T-103 là cổng quyết định; thất bại thì dừng và hỏi.
 - Không có dữ liệu thật trong dự án. Số trong tài liệu là giả định.
 
@@ -116,6 +122,17 @@ Sao chép khối dưới đây, thêm vào đầu mục "Session Log". Không x�
 ```
 
 ## Session Log
+
+### Session 2026-11-30 #4
+- **Session Date:** 30/11/2026
+- **Task ID:** T-102
+- **Objective:** Publish trang trống lên GitHub Pages.
+- **Changes Made:** Người dùng chọn repo Public `finance` + đồng bộ bằng Actions, rồi đổi hướng trước khi commit: repo `monthly-finance` chuyển Public, mọi thứ ở một repo (D-15). Phần làm theo hướng cũ (workflow đồng bộ, deploy key) chưa commit nên đã bỏ. Tạo `.github/workflows/pages.yml` (chỉ đóng gói `web/`, action chính thức cố định theo commit), `web/index.html` trống (CSP chặt, `noindex`), thêm `_site/` vào `.gitignore`. Cập nhật PRD (D-10, D-11, D-15, OQ-05, OQ-09), ARCHITECTURE (1, 13.2, 13.3, 16, 17, ADR-001, ADR-011, R-10), SETUP_GUIDE (bảng tổng thể, Phần 0, 1, 2, 9, 10), RULES 8, README. Rà lịch sử git vì repo đã Public.
+- **Files Modified:** .github/workflows/pages.yml, web/index.html, .gitignore, README.md, PRD.md, ARCHITECTURE.md, SETUP_GUIDE.md, RULES.md, TASKS.md, PROGRESS.md.
+- **Test Results:** Đã chạy – đạt cục bộ 07:54 UTC (chi tiết TASKS T-102). Trên GitHub thật: Chưa chạy – Chờ người dùng kiểm.
+- **Known Issues:** KI-15, KI-16; KI-10 không còn.
+- **Remaining Work:** Người dùng: bật Pages Source = GitHub Actions, merge vào `main`, báo kết quả bước 3–5. Người dùng cập nhật CONSTRUCTIONS.txt (KI-11).
+- **Next Action:** Xác nhận T-102; T-105 làm được song song.
 
 ### Session 2026-11-30 #3
 - **Session Date:** 30/11/2026

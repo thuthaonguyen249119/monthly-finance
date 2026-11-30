@@ -22,3 +22,6 @@ tests/fixtures/real/
 node_modules/
 .DS_Store
 Thumbs.db
+
+# Gói publish tạm khi chạy thử workflow Pages
+_site/

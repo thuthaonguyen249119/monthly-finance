@@ -4,7 +4,7 @@ Phiên bản 0.2 · 30/11/2026 (cập nhật theo T-002) · Nghiệp vụ theo [
 
 ## 1. Architecture Overview
 
-- **Frontend:** HTML, CSS, JavaScript (ES modules, không bước build) trên **GitHub Pages**, publish từ một repo Public riêng chỉ chứa `web/` (ADR-011).
+- **Frontend:** HTML, CSS, JavaScript (ES modules, không bước build) trên **GitHub Pages**, publish từ repo Public `monthly-finance`, chỉ thư mục `web/` (D-15).
 - **Backend:** **Google Apps Script** web app, đóng vai API JSON.
 - **Database:** một **Google Sheets** riêng tư, mỗi thực thể một sheet.
 - **Định danh:** mật khẩu riêng của chủ sở hữu, máy chủ chỉ giữ bản băm; sau đăng nhập dùng phiên HMAC (mục 12, D-12).
@@ -683,7 +683,7 @@ Không có OAuth client hay client secret trong dự án này.
 | Spam endpoint làm cạn quota | Từ chối sớm, kiểm tra kích thước body, đếm lỗi đăng nhập bằng CacheService và khóa tạm (mục 12.2); không băm mật khẩu nếu body sai định dạng hoặc quá dài. Rủi ro còn lại được chấp nhận: bộ đếm toàn cục có thể chặn cả chủ sở hữu tạm thời |
 | XSS lấy token | CSP, `textContent`, không script lạ, thư viện chép cố định |
 | Formula injection | Mục 8.1 |
-| Lộ dữ liệu qua repo | Repo `monthly-finance` Private nhưng vẫn coi như có thể lộ: không commit bí mật, dữ liệu, xuất, ảnh chụp có số thật, `.clasprc.json`; `.gitignore`; rà trước khi push. Repo Public chỉ chứa `web/` |
+| Lộ dữ liệu qua repo | Repo `monthly-finance` là **Public**: ai cũng đọc được code, tài liệu và toàn bộ lịch sử. Không commit bí mật, dữ liệu, xuất, ảnh chụp có số thật, `.clasprc.json`; `.gitignore`; rà trước khi push. Pages chỉ publish `web/` |
 | Lộ qua log | Không log body, token, email, số tiền |
 | Chia sẻ nhầm Sheet | Sheet và thư mục backup để Restricted; checklist kiểm tra |
 | Mất tài khoản Google/GitHub | Bật xác minh 2 bước; giữ bản xuất ngoại tuyến |
@@ -697,7 +697,7 @@ Kiểm tra header `Origin` không được dùng làm biện pháp bảo mật.
 - [ ] `NEW_PASSWORD` không còn trong Script Properties; log không chứa mật khẩu.
 - [ ] `doGet` không trả dữ liệu.
 - [ ] Sheet và thư mục backup: Restricted.
-- [ ] Quét cả hai repo (private và public) cùng lịch sử git: không có bí mật hay dữ liệu.
+- [ ] Quét repo và toàn bộ lịch sử git (cả email tác giả commit): không có bí mật hay dữ liệu.
 - [ ] Nhập chuỗi `=1+1` được lưu thành văn bản.
 - [ ] Nhập `<img src=x onerror=alert(1)>` hiển thị thành chữ.
 - [ ] Xác minh 2 bước đã bật.
@@ -739,7 +739,7 @@ Bản sao cùng tài khoản Google **không** bảo vệ khi mất tài khoản
 | DEV | `localhost` | Apps Script DEV | Sheet DEV, **chỉ dữ liệu giả** |
 | PROD | GitHub Pages | Apps Script PROD | Sheet PROD |
 
-- Hai repo (ADR-011): `monthly-finance` (**Private**) chứa tài liệu, `web/`, `apps-script/`, `tests/`; một repo **Public** riêng chỉ chứa nội dung `web/` để publish GitHub Pages (gói Free chỉ publish từ repo public). Tên repo Public và cách đồng bộ chốt ở T-102 (OQ-09).
+- Một repo **Public** `monthly-finance` (D-15). Workflow `.github/workflows/pages.yml` chạy khi `main` đổi trong `web/` (hoặc bấm tay): chép `web/` vào gói publish (bỏ `.gitkeep`, thêm `.nojekyll`) rồi deploy bằng các action chính thức của GitHub (`actions/checkout`, `configure-pages`, `upload-pages-artifact`, `deploy-pages`, giấy phép MIT), cố định theo mã commit. Nguồn Pages trong Settings: **GitHub Actions**.
 - Apps Script quản lý nguồn trong `apps-script/`, đẩy bằng `clasp` (hoặc dán tay). `.clasp.json` của từng môi trường không commit.
 - Cập nhật PROD: tạo phiên bản mới trên **deployment hiện có** để URL `/exec` không đổi.
 - URL `/dev` chỉ dành cho người có quyền sửa script.
@@ -752,7 +752,7 @@ Bản sao cùng tài khoản Google **không** bảo vệ khi mất tài khoản
 ## 17. Folder Structure
 
 ```text
-monthly-finance/              # repo Private (D-10)
+monthly-finance/              # repo Public (D-15)
 ├─ PRD.md  ARCHITECTURE.md  DESIGN.md  RULES.md  TASKS.md  PROGRESS.md  SETUP_GUIDE.md
 ├─ .gitignore
 ├─ .github/workflows/pages.yml
@@ -770,7 +770,6 @@ monthly-finance/              # repo Private (D-10)
 └─ tests/                       # chạy DomainCalc bằng Node; fixture giả
 ```
 
-Repo Public (tên chốt ở T-102) chỉ chứa bản sao nội dung `web/`; không có tài liệu, `apps-script/`, `tests/`.
 
 `DomainCalc.gs` viết bằng JavaScript thuần, cuối file có xuất có điều kiện (`if (typeof module !== 'undefined')`) để Node kiểm thử được. Không dùng `import/export` trong file `.gs`.
 
@@ -787,7 +786,7 @@ Repo Public (tên chốt ở T-102) chỉ chứa bản sao nội dung `web/`; kh
 
 | ADR | Quyết định | Trạng thái | Hệ quả |
 |---|---|---|---|
-| ADR-001 | Frontend GitHub Pages | APPROVED | Cần repo Public để publish (xem ADR-011); cần API riêng |
+| ADR-001 | Frontend GitHub Pages | APPROVED | Repo public; cần API riêng |
 | ADR-002 | Apps Script + Sheets | APPROVED | Giữ `Repository` tách biệt để có thể đổi database |
 | ADR-003 | Web app `ANYONE_ANONYMOUS` + xác thực tự viết | APPROVED 30/11/2026 | Bắt buộc checklist 13.3 |
 | ADR-004 | Mật khẩu riêng (bản băm có salt, khóa tạm khi sai) + phiên HMAC; **thay** bản cũ "`tokeninfo` lúc đăng nhập" | APPROVED 30/11/2026 (D-12) | Không phụ thuộc Google Identity/`tokeninfo`; không có xác minh 2 bước cho app |
@@ -797,7 +796,7 @@ Repo Public (tên chốt ở T-102) chỉ chứa bản sao nội dung `web/`; kh
 | ADR-008 | Gộp thực thể quỹ, thanh toán thẻ vào Movements | APPROVED 30/11/2026 | 16 sheet |
 | ADR-009 | Đóng sổ hai pha bằng `COMMITTED` | APPROVED 30/11/2026 | Chịu được ghi dở |
 | ADR-010 | Tách `budget_month` khỏi `effective_date` | APPROVED 30/11/2026 | Báo cáo ngân sách và hiệu suất quỹ dùng mốc khác nhau |
-| ADR-011 | Hai repo: `monthly-finance` Private (tài liệu + code) và repo Public chỉ chứa `web/` | APPROVED 30/11/2026 (D-10, D-11) | Tài liệu và mã backend không công khai; thêm bước đồng bộ `web/` (chốt ở T-102, OQ-09) |
+| ADR-011 | Hai repo: `monthly-finance` Private (tài liệu + code) và repo Public chỉ chứa `web/` | **SUPERSEDED** 30/11/2026 bởi D-15 (chưa từng triển khai) | Thay bằng một repo Public, Pages chỉ publish `web/` |
 
 Đổi ADR `APPROVED` phải được người dùng xác nhận trước.
 
@@ -813,5 +812,5 @@ Repo Public (tên chốt ở T-102) chỉ chứa bản sao nội dung `web/`; kh
 | R-06 | Mật khẩu bị đoán hoặc lộ; khóa tạm chặn nhầm chủ sở hữu | Trung bình | Cụm mật khẩu dài, bản băm có salt, khóa tạm, đổi bằng `setupPassword()` và tăng `SESSION_EPOCH` |
 | R-07 | Google/GitHub đổi quota, chính sách | Trung bình | Rà hằng năm, xuất JSON, tách Repository |
 | R-08 | Trình duyệt chặn gọi API (CORS, chuyển hướng, in-app browser) | Trung bình | T-103; test Safari và Chrome di động |
-| R-10 | Repo Public lệch bản với `web/` trong repo private | Thấp | Quy trình đồng bộ ở T-102; `apiVersion` (mục 16) |
+| R-10 | Repo Public lệch bản với `web/` trong repo private | Không còn (D-15: một repo) | — |
 | R-09 | AI sửa nhầm công thức | Cao | Test tự động cho DomainCalc, RULES.md |

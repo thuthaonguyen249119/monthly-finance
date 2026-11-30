@@ -1,6 +1,6 @@
 # SETUP_GUIDE.md — Triển khai cơ sở dữ liệu và web app (phương án A1)
 
-Dành cho người không chuyên lập trình. Phiên bản 0.2 · 30/11/2026 (cập nhật theo T-002: hai repo, đăng nhập bằng mật khẩu)
+Dành cho người không chuyên lập trình. Phiên bản 0.3 · 30/11/2026 (cập nhật T-102: một repo Public, đăng nhập bằng mật khẩu)
 
 > **Lúc này chưa có source code.** Mỗi phần ghi rõ làm được khi nào. Tên menu của Google và GitHub có thể thay đổi, và các bước dưới đây **chưa được chạy thử** (`VERIFY`). Nếu màn hình khác, nhờ AI tra tài liệu mới rồi cập nhật file này.
 
@@ -10,8 +10,8 @@ Dành cho người không chuyên lập trình. Phiên bản 0.2 · 30/11/2026 (
 
 | Thành phần | Vai trò | Nằm ở đâu | Công khai? |
 |---|---|---|---|
-| Mã nguồn và tài liệu | Repo `monthly-finance` | GitHub | **Không** (Private) |
-| Giao diện | Màn hình bạn bấm | GitHub Pages, từ repo Public riêng chỉ chứa `web/` | **Có** |
+| Mã nguồn và tài liệu | Repo `monthly-finance` | GitHub | **Có** (Public) |
+| Giao diện | Màn hình bạn bấm | GitHub Pages, chỉ thư mục `web/` của repo `monthly-finance` | **Có** |
 | API | Kiểm tra đăng nhập, tính toán | Apps Script | URL gọi được công khai, dữ liệu cần đăng nhập |
 | Database | Lưu số liệu | Google Sheets | **Không** |
 | Backup | Bản sao | Thư mục Drive | **Không** |
@@ -19,24 +19,29 @@ Dành cho người không chuyên lập trình. Phiên bản 0.2 · 30/11/2026 (
 ## Phần 0. Chuẩn bị (làm được ngay)
 1. Tài khoản Google (`@gmail.com`). Khuyên dùng một tài khoản bạn kiểm soát lâu dài. **Bật xác minh 2 bước.**
 2. Tài khoản GitHub. **Bật xác thực 2 bước.**
-3. Repo chính `monthly-finance` (Private) đã có (D-10). Tên repo Public chứa giao diện chốt ở T-102 (OQ-09).
+3. Repo `monthly-finance` (Public) đã có (D-15).
 4. Không cần mua domain, không cần gắn thẻ thanh toán. Nếu một bước nào đòi thông tin thanh toán, **dừng lại**.
 
 ## Phần 1. Repo GitHub (task T-101)
-1. Repo chính `monthly-finance` để **Private** (D-10). Kiểm tra: **Settings → General → Danger Zone** ghi repo đang Private (`VERIFY` tên menu).
-2. Private chỉ là lớp bảo vệ thêm. Vẫn **không** đưa bí mật hay dữ liệu thật vào repo, vì lỡ đổi sang Public hoặc chia sẻ nhầm thì lộ cả lịch sử.
+1. Repo `monthly-finance` để **Public** (D-15; gói Free chỉ publish Pages từ repo public).
+2. Public nghĩa là ai cũng đọc được code **và mọi file trong repo, kể cả lịch sử và email tác giả commit**. Không bao giờ đưa bí mật hay dữ liệu thật vào repo. Nên bật **Settings (tài khoản) → Emails → Keep my email addresses private** để các commit sau dùng email ẩn danh của GitHub (`VERIFY` tên menu).
 3. Kiểm tra `.gitignore` theo RULES.md mục 3 trước khi đưa file lên.
 4. Không bao giờ tải lên: file Excel/CSV xuất dữ liệu, backup, ảnh chụp có số thật, `.clasprc.json`.
 
 > Đã lỡ commit bí mật: xóa file là **chưa đủ** vì còn trong lịch sử. Hãy đổi bí mật ngay.
 
 ## Phần 2. GitHub Pages (task T-102)
-Gói Free chỉ publish Pages từ repo **Public**, nên giao diện đi qua một repo Public riêng (ADR-011). Các bước chi tiết (tên repo, cách đồng bộ `web/`) sẽ được AI viết lại ở T-102 sau khi chốt OQ-09. Khung dự kiến:
-1. Tạo repo **Public** mới (tên chốt ở OQ-09). Repo này **chỉ** chứa nội dung thư mục `web/`.
-2. Trong repo Public: **Settings → Pages**, chọn nguồn publish (`VERIFY` ở T-102).
-3. Ghi lại địa chỉ dạng `https://<tên-github>.github.io/<tên-repo-public>/`.
-4. Kiểm tra: thêm `PRD.md` hoặc `apps-script/` vào cuối địa chỉ phải ra lỗi 404, và danh sách file của repo Public không có tài liệu hay code backend.
-6. Không đặt trang khác bạn không tin cậy trên cùng tài khoản GitHub Pages (chung origin).
+Pages publish trực tiếp từ repo `monthly-finance`, chỉ thư mục `web/` (D-15). Workflow `.github/workflows/pages.yml` do AI viết. Tên menu có thể khác (`VERIFY`).
+
+1. Repo `monthly-finance` → **Settings → Pages** → mục **Build and deployment → Source**: chọn **GitHub Actions**.
+2. Đưa thay đổi lên nhánh `main` (merge pull request). Workflow tự chạy khi `web/` hoặc `pages.yml` đổi; hoặc vào **Actions → Deploy web to Pages → Run workflow**.
+3. Đúng khi: lần chạy có dấu ✓ xanh. Trong log bước "Chuẩn bị gói web/" chỉ liệt kê `_site/.nojekyll` và `_site/index.html`.
+4. Mở `https://thuthaonguyen249119.github.io/monthly-finance/`. Đúng khi: thấy tiêu đề "Personal Finance Hub" và dòng "Đang xây dựng."
+5. Thử thêm `PRD.md` và `apps-script/` vào cuối địa chỉ: phải ra lỗi **404**. (Tài liệu vẫn xem được trên trang repo GitHub, đó là bình thường với repo public.)
+
+**Gửi lại cho AI:** kết quả bước 3, 4, 5 (đạt / không đạt, kèm thông báo lỗi nếu có). Nếu bước 3 báo lỗi, chụp phần lỗi (che thông tin cá nhân).
+
+> Không đặt trang khác bạn không tin cậy trên cùng tài khoản GitHub Pages (chung origin).
 
 ## Phần 3. Database Google Sheets
 Làm **hai bộ**: DEV (dữ liệu giả) trước, PROD sau cùng.
@@ -95,7 +100,7 @@ Những giá trị này không nằm trong code hay repo.
 
 ## Phần 9. Nối giao diện với API
 1. AI điền `API_URL` vào `web/config.js`. Giá trị này không phải bí mật.
-2. Đồng bộ `web/` sang repo Public (theo cách chốt ở T-102), chờ Pages cập nhật.
+2. Merge vào nhánh `main`, chờ workflow "Deploy web to Pages" chạy xong (tab **Actions**).
 3. Mở trang, đăng nhập bằng mật khẩu đã đặt ở Phần 5.
 4. Nếu lỗi kết nối ở T-103/T-104: gửi AI **mã lỗi và thông báo** (che token, ID, không gửi mật khẩu). Không đổi sang phương án khác nếu chưa quyết định.
 
@@ -108,7 +113,7 @@ Làm theo checklist ARCHITECTURE.md mục 13.3 trên **PROD** khi database còn 
 | Đăng nhập bằng mật khẩu sai | Bị từ chối; sai nhiều lần liên tiếp thì bị khóa tạm |
 | Xem Script Properties | Không còn `NEW_PASSWORD` |
 | Mở Share của Sheet và thư mục backup | Restricted, chỉ có bạn |
-| Tìm trong cả hai repo chữ `SECRET`, `PASSWORD`, ID Sheet, email | Không thấy giá trị thật |
+| Tìm trong repo chữ `SECRET`, `PASSWORD`, ID Sheet, email | Không thấy giá trị thật |
 
 Test gửi phiên giả, phiên hết hạn, sai `epoch` do AI chuẩn bị script; bạn chạy và ghi kết quả.
 

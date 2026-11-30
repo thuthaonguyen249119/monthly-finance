@@ -1,6 +1,6 @@
 # Personal Finance Hub (monthly-finance)
 
-Web app quản lý tài chính cá nhân theo ngân sách tháng, cho một người dùng. Repo này để **Private** và chứa tài liệu cùng mã nguồn. Giao diện (`web/`) được publish qua một repo Public riêng (ADR-011).
+Web app quản lý tài chính cá nhân theo ngân sách tháng, cho một người dùng. Repo này **Public**, chứa tài liệu và mã nguồn. GitHub Pages chỉ publish thư mục `web/` (D-15).
 
 **Trạng thái:** đang dựng khung. Xem tiến độ ở [PROGRESS.md](PROGRESS.md).
 

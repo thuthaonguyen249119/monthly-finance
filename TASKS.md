@@ -37,7 +37,7 @@ Sơ đồ là thứ tự phase; thứ tự chính xác theo mục 4. Lưu ý: T-
 | T-001 | Soạn bộ tài liệu | P0 | Không | DONE |
 | T-002 | Người dùng duyệt tài liệu | P0 | T-001 | DONE |
 | T-101 | Khởi tạo repo | P0 | T-002 | DONE |
-| T-102 | Publish trang trống lên Pages (qua repo Public riêng) | P0 | T-101 | TODO |
+| T-102 | Publish trang trống lên Pages | P0 | T-101 | IN_PROGRESS |
 | T-103 | Spike gọi Apps Script từ Pages (cổng quyết định) | P0 | T-102 | TODO |
 | T-104 | Đăng nhập bằng mật khẩu và phiên | P0 | T-103 | TODO |
 | T-105 | Khung test cho DomainCalc | P0 | T-101 | TODO |
@@ -145,14 +145,17 @@ Một task chỉ được bắt đầu khi **mọi** task ở cột Phụ thuộ
 
 #### T-102 — Publish trang trống lên Pages
 - **Mục tiêu:** Có URL HTTPS
-- **Mô tả:** Chốt OQ-09 (tên repo Public, cách đồng bộ). Tạo repo Public chỉ chứa nội dung web/ và publish Pages từ đó (ADR-011)
-- **File liên quan:** web/index.html; cấu hình publish/đồng bộ chốt theo OQ-09
+- **Mô tả:** Workflow GitHub Actions publish chỉ thư mục web/ của repo Public monthly-finance (D-15); trang trống web/index.html
+- **File liên quan:** .github/workflows/pages.yml, web/index.html, SETUP_GUIDE.md Phần 2
 - **Phụ thuộc:** T-101
 - **Độ ưu tiên:** P0
 - **Kết quả cần đạt:** Trang chạy trên github.io
-- **Acceptance Criteria:** Repo Public chỉ chứa nội dung web/; không có tài liệu, apps-script/, tests/ trong repo Public và lịch sử của nó
-- **Test Cases:** Mở URL; thử URL của PRD.md và apps-script/ phải 404; xem danh sách file repo Public
-- **Trạng thái:** `TODO`
+- **Acceptance Criteria:** Chỉ nội dung web/ truy cập được trên Pages
+- **Test Cases:** Mở URL; thử URL của PRD.md và apps-script/ phải 404; log workflow chỉ liệt kê file của web/
+- **Trạng thái:** `IN_PROGRESS` (Chờ người dùng kiểm)
+- **Ghi chú:** 30/11/2026 người dùng đổi hướng: bỏ repo Public riêng (`finance`) và đồng bộ, dùng repo `monthly-finance` Public (D-15). Phần làm theo hướng cũ chưa commit đã bỏ.
+- **Bằng chứng một phần (30/11/2026 07:54 UTC, AI chạy cục bộ):** `pages.yml` đọc được bằng pyyaml; trigger `push main` (paths `web/**`, `pages.yml`) + `workflow_dispatch`; quyền `contents: read, pages: write, id-token: write`; 4 action chính thức cố định theo mã commit (tra bằng `git ls-remote` cùng ngày): checkout v7.0.1, configure-pages v6.0.0, upload-pages-artifact v5.0.0, deploy-pages v5.0.1. Bước "Chuẩn bị gói web/": `bash -n` đạt; chạy thử trên bản sao repo → gói chỉ có `.nojekyll`, `index.html` (không `.md`, `apps-script/`, `tests/`, `.github/`, `.gitkeep`). Rà lịch sử git: không có bí mật; commit `d0ad254` lộ email tác giả (KI-15).
+- **Chờ người dùng kiểm:** SETUP_GUIDE Phần 2, bước 3, 4, 5. Chưa chạy trên GitHub thật.
 
 #### T-103 — Spike gọi Apps Script từ Pages (cổng quyết định)
 - **Mục tiêu:** Chứng minh A1 khả thi
