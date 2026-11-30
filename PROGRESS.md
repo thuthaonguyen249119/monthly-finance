@@ -7,7 +7,7 @@
 Phase 1 Technical Foundation. Phase 0 đã xong (M0, 30/11/2026); T-101 xong.
 
 ## 3. Last Updated
-30/11/2026 (Session #4, T-102)
+30/11/2026 (Session #5, T-103)
 
 ## 4. Completed Tasks
 
@@ -15,12 +15,13 @@ Phase 1 Technical Foundation. Phase 0 đã xong (M0, 30/11/2026); T-101 xong.
 |---|---|---|
 | T-001 Soạn bộ tài liệu | 30/11/2026 | 7 file; kết quả kiểm tự động ở mục 10. "Hoàn thành" nghĩa là đã soạn và kiểm cấu trúc, **chưa phải đã được duyệt** |
 | T-002 Người dùng duyệt tài liệu | 30/11/2026 | Người dùng trả lời OQ-02, OQ-05, OQ-07 và thay OQ-04 bằng đăng nhập mật khẩu trong phiên chat; quyết định D-10…D-14 ghi vào PRD 1.1; chi tiết ở Session 2026-11-30 #2 |
+| T-102 Publish trang trống | 30/11/2026 | Workflow chạy lại thành công 08:02 UTC; người dùng xác nhận trang mở được, `PRD.md`/`PRD.html` 404 (TASKS T-102) |
 | T-101 Khởi tạo repo | 30/11/2026 | `.gitignore` + khung thư mục; `git check-ignore` trên 11 file thử đều bị bỏ qua (TASKS T-101) |
 
 ## 5. In-Progress Tasks
 | Task | Tình trạng |
 |---|---|
-| T-102 Publish trang trống | Workflow và test cục bộ xong; chờ người dùng bật Pages (Source: GitHub Actions), merge vào `main`, báo kết quả SETUP_GUIDE Phần 2 |
+| T-103 Spike gọi Apps Script | Code + test cục bộ xong; chờ người dùng deploy (SETUP 4.1) và gửi URL `/exec`, rồi kiểm trên Chrome và điện thoại |
 
 ## 6. Blocked Tasks
 Không có. T-102 và T-105 đủ phụ thuộc; các task khác đang chờ phụ thuộc.
@@ -40,6 +41,8 @@ Không có. T-102 và T-105 đủ phụ thuộc; các task khác đang chờ ph�
 | KI-09 | Đăng nhập bằng mật khẩu: không có xác minh 2 bước cho app; ai biết URL cũng thử đoán được; khóa tạm có thể chặn nhầm chủ sở hữu | ADR-004, R-06; cụm mật khẩu dài, checklist 13.3 |
 | KI-10 | Repo Public chứa `web/` có thể lệch bản với repo private | **Không còn 30/11/2026** (D-15: một repo) |
 | KI-15 | Commit `d0ad254` ghi email Gmail thật của người dùng ở phần tác giả; repo Public nên ai cũng thấy. Không sửa được nếu không viết lại lịch sử | Người dùng bật "Keep my email addresses private" cho commit sau; viết lại lịch sử chỉ khi người dùng yêu cầu |
+| KI-17 | Action `spike.echo` không cần phiên (trái RULES 8 / CONSTRUCTIONS luật 6) vì T-103 làm trước đăng nhập; không trả dữ liệu | Gỡ hoặc đặt sau kiểm tra phiên ở T-104 (TODO trong Main.gs) |
+| KI-18 | Sandbox của AI không chạy được test trình duyệt tới Apps Script (proxy bắt buộc) | Kiểm thật trên thiết bị người dùng |
 | KI-16 | Phiên bản action trong `pages.yml` là bản mới nhất lúc tra (30/11/2026), AI chưa đối chiếu ghi chú thay đổi của từng bản | Lần chạy đầu ở T-102 |
 | KI-11 | CONSTRUCTIONS.txt (instruction của người dùng, AI không tự sửa) còn ghi "Repo là PUBLIC", "bản trong Project là bản chuẩn", "KHÔNG commit 7 file khi OQ-05 chưa quyết định" — đã lệch với D-10, D-11 | Người dùng tự cập nhật CONSTRUCTIONS.txt |
 | KI-12 | *(cập nhật 30/11/2026: repo nay Public theo D-15, tài liệu công khai có chủ đích, gồm tên ngân hàng ở PRD 7.1, TC-06, TC-07)* 7 tài liệu đã được commit vào repo (commit `d0ad254`) trước khi chốt OQ-05; khi đó repo có thể đang Public | Repo đã chuyển Private; OQ-05 chốt giữ tài liệu trong repo private. Lịch sử cũ không thể thu hồi nếu đã có người tải về |
@@ -95,7 +98,7 @@ Chưa duyệt: mọi design token, mã màu, font, icon (OQ-06, DESIGN); các th
 Giới hạn: kiểm tra tự động chỉ xét cấu trúc, mã và vài phép tính. Tính nhất quán nghiệp vụ do tác giả tự rà, chưa có người độc lập duyệt. Sơ đồ Mermaid chưa được render thử.
 
 ## 11. Next Recommended Task
-Hoàn tất **T-102**: người dùng làm SETUP_GUIDE Phần 2 và gửi kết quả bước 3, 4, 5. Trong lúc chờ, **T-105** (khung test DomainCalc) đủ phụ thuộc. T-103 chỉ bắt đầu khi T-102 DONE.
+Hoàn tất **T-103** (cổng quyết định): người dùng làm SETUP_GUIDE Phần 4.1. Không đạt thì DỪNG toàn bộ và hỏi người dùng, không tự đổi phương án. Trong lúc chờ có thể làm **T-105**.
 
 ## 12. Session Handoff Notes
 - Đọc theo thứ tự: RULES → PROGRESS → TASKS → PRD → ARCHITECTURE/DESIGN.
@@ -122,6 +125,17 @@ Sao chép khối dưới đây, thêm vào đầu mục "Session Log". Không x�
 ```
 
 ## Session Log
+
+### Session 2026-11-30 #5
+- **Session Date:** 30/11/2026
+- **Task ID:** T-102 (đóng), T-103
+- **Objective:** Xác nhận T-102; spike gọi Apps Script từ GitHub Pages.
+- **Changes Made:** T-102 → DONE (workflow chạy lại thành công, người dùng xác nhận 3 điểm). Nhánh làm việc tạo lại từ `main` sau khi PR #1 merge. T-103: tạo appsscript.json, Main.gs, config.js, api.js, spike.js; cập nhật index.html (nút thử, CSP); thêm SETUP_GUIDE Phần 4.1.
+- **Files Modified:** apps-script/appsscript.json, apps-script/Main.gs, web/config.js, web/js/api.js, web/js/spike.js, web/index.html, SETUP_GUIDE.md, TASKS.md, PROGRESS.md.
+- **Test Results:** Đã chạy – đạt: Node 12/12 (Main.gs), 8/8 (api.js), CSP chặn origin lạ. Không chạy được: test trình duyệt đầu-cuối (KI-18). Trên thiết bị thật: Chờ người dùng kiểm.
+- **Known Issues:** KI-17, KI-18.
+- **Remaining Work:** Người dùng deploy, gửi URL `/exec`; AI điền `web/config.js`; người dùng kiểm trên Chrome và điện thoại; ghi biên bản spike.
+- **Next Action:** Nhận URL `/exec` từ người dùng.
 
 ### Session 2026-11-30 #4
 - **Session Date:** 30/11/2026
