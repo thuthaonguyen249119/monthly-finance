@@ -95,12 +95,13 @@ Mỗi thay đổi đụng tới tiền MUST trả lời trong báo cáo: *Khoả
 
 ## 8. Security Rules
 - Mặc định từ chối; mọi action trừ `auth.login` cần phiên hợp lệ.
-- Không hard-code API key, token, mật khẩu, secret, email cho phép, ID spreadsheet.
-- Không bí mật trong frontend hay repo (repo là public).
+- Không hard-code API key, token, mật khẩu, bản băm mật khẩu, secret, ID spreadsheet.
+- Không bí mật trong frontend hay repo. `web/` được publish công khai qua repo Public; repo `monthly-finance` là Private nhưng vẫn không chứa bí mật hay dữ liệu thật.
 - Không log token, email, body, số tiền.
 - Chống XSS và formula injection.
 - Dữ liệu thật chỉ ở PROD; DEV dùng dữ liệu giả có gắn `[TEST]`.
-- AI MUST NOT yêu cầu người dùng dán bí mật hay dữ liệu tài chính thật vào chat. Người dùng tự nhập vào Script Properties.
+- AI MUST NOT yêu cầu người dùng dán bí mật, mật khẩu đăng nhập app hay dữ liệu tài chính thật vào chat. Người dùng tự nhập vào Script Properties.
+- Frontend NEVER lưu mật khẩu (kể cả `localStorage`); chỉ giữ token phiên trong `sessionStorage`.
 - Chưa qua checklist ARCHITECTURE.md 13.3 thì chưa nhập dữ liệu thật.
 - Phát hiện lộ bí mật: dừng, báo ngay, đổi `SESSION_SECRET`, tăng `SESSION_EPOCH`.
 

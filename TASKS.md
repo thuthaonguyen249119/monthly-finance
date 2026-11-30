@@ -1,6 +1,6 @@
 # TASKS.md — Lộ trình và Backlog
 
-Phiên bản 0.1 · 30/11/2026 · Trạng thái hợp lệ: `TODO` / `IN_PROGRESS` / `BLOCKED` / `DONE`.
+Phiên bản 0.2 · 30/11/2026 · Trạng thái hợp lệ: `TODO` / `IN_PROGRESS` / `BLOCKED` / `DONE`.
 Không đánh dấu `DONE` nếu chưa có bằng chứng. Mỗi task nhắm vừa một phiên làm việc; nếu quá lớn, tách thành `T-xxxa`, `T-xxxb` trước khi làm.
 
 ## 1. Development Roadmap
@@ -35,11 +35,11 @@ Sơ đồ là thứ tự phase; thứ tự chính xác theo mục 4. Lưu ý: T-
 | ID | Tên | Ưu tiên | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|
 | T-001 | Soạn bộ tài liệu | P0 | Không | DONE |
-| T-002 | Người dùng duyệt tài liệu | P0 | T-001 | TODO |
+| T-002 | Người dùng duyệt tài liệu | P0 | T-001 | DONE |
 | T-101 | Khởi tạo repo | P0 | T-002 | TODO |
-| T-102 | Publish trang trống lên Pages | P0 | T-101 | TODO |
+| T-102 | Publish trang trống lên Pages (qua repo Public riêng) | P0 | T-101 | TODO |
 | T-103 | Spike gọi Apps Script từ Pages (cổng quyết định) | P0 | T-102 | TODO |
-| T-104 | Đăng nhập Google và phiên | P0 | T-103 | TODO |
+| T-104 | Đăng nhập bằng mật khẩu và phiên | P0 | T-103 | TODO |
 | T-105 | Khung test cho DomainCalc | P0 | T-101 | TODO |
 | T-201 | Schema và initDatabase | P0 | T-104 | TODO |
 | T-202 | Repository và Validation | P0 | T-201, T-105 | TODO |
@@ -126,7 +126,8 @@ Một task chỉ được bắt đầu khi **mọi** task ở cột Phụ thuộ
 - **Kết quả cần đạt:** Quyết định được ghi
 - **Acceptance Criteria:** OQ-02, OQ-04, OQ-05, OQ-07 có câu trả lời; mục D mới ghi vào PRD
 - **Test Cases:** Rà từng OQ: có trả lời hoặc ghi hoãn kèm task bị ảnh hưởng
-- **Trạng thái:** `TODO`
+- **Trạng thái:** `DONE`
+- **Bằng chứng:** 30/11/2026, người dùng trả lời trong phiên chat: OQ-02 (D-13), OQ-05 (D-10, D-11), OQ-04 thay bằng đăng nhập mật khẩu (D-12), OQ-07 "Duyệt hết theo gợi ý" (D-14). Đã ghi vào PRD 1.1, 16.1, 16.2; ARCHITECTURE 1, 4, 6, 7, 12, 13, 16, 17, 19, 20; DESIGN 11.8; RULES 8; SETUP_GUIDE; TASKS T-102, T-104; PROGRESS. Rà từng OQ bắt buộc: cả 4 có trả lời, không có mục hoãn. OQ-01, OQ-03, OQ-06, OQ-08 và OQ-09 (mới) vẫn mở, không thuộc AC của T-002.
 
 ### Phase 1: Technical Foundation
 
@@ -143,13 +144,13 @@ Một task chỉ được bắt đầu khi **mọi** task ở cột Phụ thuộ
 
 #### T-102 — Publish trang trống lên Pages
 - **Mục tiêu:** Có URL HTTPS
-- **Mô tả:** GitHub Actions chỉ publish web/
-- **File liên quan:** .github/workflows/pages.yml, web/index.html
+- **Mô tả:** Chốt OQ-09 (tên repo Public, cách đồng bộ). Tạo repo Public chỉ chứa nội dung web/ và publish Pages từ đó (ADR-011)
+- **File liên quan:** web/index.html; cấu hình publish/đồng bộ chốt theo OQ-09
 - **Phụ thuộc:** T-101
 - **Độ ưu tiên:** P0
 - **Kết quả cần đạt:** Trang chạy trên github.io
-- **Acceptance Criteria:** Chỉ nội dung web/ truy cập được
-- **Test Cases:** Mở URL; thử URL của PRD.md và apps-script/ phải 404
+- **Acceptance Criteria:** Repo Public chỉ chứa nội dung web/; không có tài liệu, apps-script/, tests/ trong repo Public và lịch sử của nó
+- **Test Cases:** Mở URL; thử URL của PRD.md và apps-script/ phải 404; xem danh sách file repo Public
 - **Trạng thái:** `TODO`
 
 #### T-103 — Spike gọi Apps Script từ Pages (cổng quyết định)
@@ -163,15 +164,15 @@ Một task chỉ được bắt đầu khi **mọi** task ở cột Phụ thuộ
 - **Test Cases:** Gọi thành công; body lỗi trả JSON lỗi; doGet không trả dữ liệu
 - **Trạng thái:** `TODO`
 
-#### T-104 — Đăng nhập Google và phiên
+#### T-104 — Đăng nhập bằng mật khẩu và phiên
 - **Mục tiêu:** Chỉ chủ sở hữu vào được
-- **Mô tả:** AuthService theo ARCH 12; CSP
+- **Mô tả:** AuthService theo ARCH 12.2 (bản băm có salt, setupPassword, khóa tạm, phiên HMAC); CSP
 - **File liên quan:** apps-script/AuthService.gs, Config.gs, web/js/auth.js
 - **Phụ thuộc:** T-103
 - **Độ ưu tiên:** P0
 - **Kết quả cần đạt:** Đăng nhập, đăng xuất, thu hồi
-- **Acceptance Criteria:** Fail closed; bí mật trong Script Properties; CSP không chặn đăng nhập
-- **Test Cases:** Đúng tài khoản; tài khoản khác; thiếu/giả/hết hạn/sai epoch; sai aud
+- **Acceptance Criteria:** Fail closed (kể cả khi chưa đặt mật khẩu); chỉ bản băm trong Script Properties; NEW_PASSWORD bị xóa sau setup; mật khẩu không lưu trên trình duyệt, không xuất hiện trong log; CSP không chặn gọi API
+- **Test Cases:** Mật khẩu đúng; mật khẩu sai; sai liên tiếp bị khóa tạm rồi mở lại sau thời gian khóa; chưa đặt mật khẩu; phiên thiếu/giả/hết hạn/sai epoch; đổi mật khẩu làm mất hiệu lực phiên cũ
 - **Trạng thái:** `TODO`
 
 #### T-105 — Khung test cho DomainCalc

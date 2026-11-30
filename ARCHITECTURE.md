@@ -1,13 +1,13 @@
 # ARCHITECTURE.md — Personal Finance Hub
 
-Phiên bản 0.1 · 30/11/2026 · Nghiệp vụ theo [PRD.md](PRD.md). Nếu hai file mâu thuẫn, **PRD.md thắng** và phải báo người dùng.
+Phiên bản 0.2 · 30/11/2026 (cập nhật theo T-002) · Nghiệp vụ theo [PRD.md](PRD.md). Nếu hai file mâu thuẫn, **PRD.md thắng** và phải báo người dùng.
 
 ## 1. Architecture Overview
 
-- **Frontend:** HTML, CSS, JavaScript (ES modules, không bước build) trên **GitHub Pages**.
+- **Frontend:** HTML, CSS, JavaScript (ES modules, không bước build) trên **GitHub Pages**, publish từ một repo Public riêng chỉ chứa `web/` (ADR-011).
 - **Backend:** **Google Apps Script** web app, đóng vai API JSON.
 - **Database:** một **Google Sheets** riêng tư, mỗi thực thể một sheet.
-- **Định danh:** Sign in with Google (Google Identity Services).
+- **Định danh:** mật khẩu riêng của chủ sở hữu, máy chủ chỉ giữ bản băm; sau đăng nhập dùng phiên HMAC (mục 12, D-12).
 - **Sao lưu:** bản sao trên Google Drive và bản xuất JSON.
 
 ## 2. Technology Decision
@@ -53,9 +53,7 @@ Lý do: dữ liệu xem và sửa khẩn cấp được trong Sheets, sao lưu �
 flowchart LR
   U([Chủ sở hữu]) --> B[Trình duyệt]
   B -->|tải file tĩnh| GP[GitHub Pages]
-  B -->|đăng nhập| GIS[Google Identity Services]
-  B -->|POST JSON| API[Apps Script web app]
-  API -->|xác minh token| GA[Google tokeninfo]
+  B -->|POST JSON, đăng nhập bằng mật khẩu| API[Apps Script web app]
   API --> DB[(Google Sheets riêng tư)]
   API --> BK[(Thư mục backup Drive)]
 ```
@@ -95,9 +93,9 @@ Quy tắc phụ thuộc: `domain` không gọi dịch vụ Google; chỉ `reposi
 | Biểu đồ | Chart.js, chép bản cố định vào `web/vendor/` (`PROPOSED`, MIT) |
 | Icon | Lucide, chỉ nhúng SVG cần dùng (`PROPOSED`) |
 | Style | CSS variables theo DESIGN.md mục 6 |
-| Chống XSS | Dùng `textContent`; cấm `innerHTML` với dữ liệu người dùng; Content-Security-Policy qua thẻ meta, giới hạn script về chính site và Google Identity |
+| Chống XSS | Dùng `textContent`; cấm `innerHTML` với dữ liệu người dùng; Content-Security-Policy qua thẻ meta, giới hạn script về chính site |
 
-Script bên ngoài duy nhất được phép: thư viện Google Identity Services. Danh sách nguồn CSP chính xác phải chốt khi chạy thử (`VERIFY`, T-104).
+Không nạp script bên ngoài (đăng nhập bằng mật khẩu nên không cần thư viện Google Identity). Danh sách nguồn CSP chính xác (gồm `connect-src` tới Apps Script và chuyển hướng của Google) phải chốt khi chạy thử (`VERIFY`, T-103, T-104).
 
 ### 6.1. API client
 
@@ -118,7 +116,7 @@ Response: {"ok":true,"data":{...}} | {"ok":false,"error":{"code":"MONTH_LOCKED",
 |---|---|
 | `Main.gs` | `doPost` định tuyến theo bảng `action`; `doGet` chỉ trả trạng thái sống, không dữ liệu |
 | `Config.gs` | Đọc Script Properties, hằng số, phiên bản schema |
-| `AuthService.gs` | Xác minh ID token, cấp và kiểm tra phiên |
+| `AuthService.gs` | Kiểm tra mật khẩu, giới hạn số lần sai, cấp và kiểm tra phiên; `setupPassword()`, `setupSessionSecret()` chạy tay |
 | `ValidationService.gs` | Kiểm tra kiểu, ràng buộc, khóa tháng |
 | `Repository.gs` | Đọc/ghi theo tên cột, cache trong một request |
 | `DomainCalc.gs` | **Hàm thuần**: mọi công thức mục 11 |
@@ -636,29 +634,28 @@ Tham chiếu: https://developers.google.com/apps-script/manifest/web-app-api-exe
 
 > **Phải hiểu rõ:** endpoint là công khai. Dữ liệu chỉ được bảo vệ bởi lớp kiểm tra trong code. Đây là cách đáp ứng yêu cầu "không công khai dữ liệu cho người ẩn danh": ẩn danh gọi được địa chỉ nhưng không nhận dữ liệu. Chế độ `MYSELF` được kỳ vọng không dùng được cho `fetch` từ GitHub Pages (`VERIFY` ở T-103). Không nạp dữ liệu thật trước khi qua checklist mục 13.3.
 
-### 12.2. Luồng đăng nhập
+### 12.2. Luồng đăng nhập bằng mật khẩu (D-12, ADR-004)
 ```mermaid
 sequenceDiagram
   participant W as Web
-  participant G as Google
   participant A as Apps Script
-  W->>G: Sign in with Google
-  G-->>W: ID token (JWT)
-  W->>A: auth.login {idToken}
-  A->>G: tokeninfo
-  A->>A: kiểm tra iss, aud, exp, email_verified, sub
-  A-->>W: session token (HMAC, có hạn)
+  W->>A: auth.login {password}
+  A->>A: kiểm tra khóa tạm (CacheService)
+  A->>A: băm mật khẩu với salt, so với PASSWORD_HASH (không thoát sớm)
+  A-->>W: session token (HMAC, có hạn) hoặc AUTH_DENIED
 ```
 
-- Kiểm tra: `aud` = `GOOGLE_CLIENT_ID`; `iss` là `accounts.google.com` hoặc `https://accounts.google.com`; chưa hết hạn; `email_verified` đúng.
-- Danh tính: dùng `sub`. Lần đầu, nếu `ALLOWED_SUB` trống và email khớp `ALLOWED_EMAIL` (đuôi `@gmail.com`) thì ghi `ALLOWED_SUB`; sau đó chỉ so `sub`.
-- Phiên: `base64url(payload).base64url(HMAC_SHA256(payload, SESSION_SECRET))`, payload `{sub, iat, exp, epoch, jti}`. Hạn 8 giờ (`PROPOSED`).
-- Thu hồi tất cả: tăng `SESSION_EPOCH`.
-- Mỗi request kiểm tra chữ ký, hạn, `epoch`, `sub`. So sánh chữ ký không thoát sớm.
+- **Lưu mật khẩu:** Script Properties chỉ giữ `PASSWORD_HASH`, `PASSWORD_SALT`, `PASSWORD_ITER`. Hàm băm: SHA-256 lặp nhiều vòng có salt bằng `Utilities` của Apps Script; số vòng `PROPOSED`, chốt ở T-104 sao cho một lần đăng nhập vẫn nhanh (`VERIFY`). Không lưu mật khẩu gốc ở đâu.
+- **Đặt / đổi mật khẩu:** người dùng tự thêm Script Property tạm `NEW_PASSWORD` rồi chạy tay `setupPassword()`. Hàm kiểm tra độ dài tối thiểu (`PROPOSED`: 16 ký tự, khuyên cụm 4–5 từ), sinh salt mới, ghi bản băm, **xóa** `NEW_PASSWORD`, tăng `SESSION_EPOCH` (đăng xuất mọi phiên), không in giá trị ra log. Không gửi mật khẩu vào chat.
+- **Chưa đặt mật khẩu** (`PASSWORD_HASH` trống): từ chối mọi đăng nhập (fail closed).
+- **Giới hạn sai:** đếm lần sai bằng `CacheService`; sai 5 lần trong 15 phút thì khóa đăng nhập 15 phút (`PROPOSED`). Thông báo lỗi chung, không nói còn bao nhiêu lần. Rủi ro được chấp nhận: người lạ đoán sai liên tục có thể làm chủ sở hữu tạm thời không đăng nhập được.
+- **Phiên:** `base64url(payload).base64url(HMAC_SHA256(payload, SESSION_SECRET))`, payload `{iat, exp, epoch, jti}`. Hạn 8 giờ (A-06, APPROVED).
+- **Thu hồi tất cả:** tăng `SESSION_EPOCH`.
+- Mỗi request kiểm tra chữ ký, hạn, `epoch`. So sánh chữ ký và bản băm không thoát sớm.
+- **Trình duyệt:** không lưu mật khẩu; token phiên chỉ ở `sessionStorage` (mục 6). Ô mật khẩu dùng `type="password"`.
+- **Hạn chế đã biết:** không có xác minh 2 bước cho app; độ an toàn phụ thuộc độ dài mật khẩu và giới hạn sai. Xác minh 2 bước vẫn bắt buộc cho tài khoản Google sở hữu Sheet và tài khoản GitHub.
 
-**Điểm chưa lý tưởng (ADR-004, OQ-04):** Google khuyến nghị dùng thư viện xác minh chữ ký JWT và ghi rằng `tokeninfo` dành cho phát triển, gỡ lỗi (https://developers.google.com/identity/gsi/web/guides/verify-google-id-token). Apps Script không có thư viện chính thức tương ứng được xác nhận trong lần tra này. Đề xuất: chỉ gọi `tokeninfo` lúc đăng nhập (rất ít lần), lỗi thì **từ chối** (fail closed). Phương án chặt hơn: xác minh RS256 bằng khóa công khai Google qua thư viện JS được rà soát và cố định phiên bản.
-
-Lưu ý CSRF: mục kiểm tra `g_csrf_token` của Google áp dụng cho chế độ gửi form chuyển hướng. App dùng callback JavaScript và token phiên trong body, không dùng cookie.
+Lưu ý CSRF: app không dùng cookie; token phiên nằm trong body.
 
 ### 12.3. Phân quyền
 Một vai trò duy nhất `OWNER`. Không phiên hợp lệ → chỉ trả mã lỗi chung.
@@ -670,21 +667,23 @@ Một vai trò duy nhất `OWNER`. Không phiên hợp lệ → chỉ trả mã 
 | Tên | Nơi lưu | Bí mật? |
 |---|---|---|
 | `SESSION_SECRET` | Script Properties | **Có** |
-| `ALLOWED_EMAIL`, `ALLOWED_SUB`, `SPREADSHEET_ID`, `BACKUP_FOLDER_ID`, `SESSION_EPOCH` | Script Properties | Giữ kín |
-| `GOOGLE_CLIENT_ID` | Script Properties và `web/config.js` | Không (công khai theo thiết kế) |
+| `PASSWORD_HASH`, `PASSWORD_SALT` | Script Properties | **Có** |
+| `NEW_PASSWORD` | Script Properties, chỉ tạm thời trước khi chạy `setupPassword()` | **Có**; phải bị xóa ngay sau đó |
+| `PASSWORD_ITER`, `SPREADSHEET_ID`, `BACKUP_FOLDER_ID`, `SESSION_EPOCH` | Script Properties | Giữ kín |
 | `API_URL` | `web/config.js` | Không; coi như ai cũng biết |
 
-Không có client secret trong dự án này.
+Không có OAuth client hay client secret trong dự án này.
 
 ### 13.2. Mối đe dọa
 
 | Mối đe dọa | Biện pháp |
 |---|---|
 | Gọi API trái phép | Kiểm tra phiên ở mọi action; mặc định từ chối |
-| Spam endpoint làm cạn quota | Từ chối sớm, kiểm tra kích thước body, đếm lỗi đăng nhập bằng CacheService; không gọi `tokeninfo` nếu JWT sai định dạng. Rủi ro còn lại được chấp nhận: bộ đếm toàn cục có thể chặn cả chủ sở hữu tạm thời |
+| Đoán mật khẩu | Cụm mật khẩu dài, bản băm có salt, khóa tạm khi sai nhiều lần |
+| Spam endpoint làm cạn quota | Từ chối sớm, kiểm tra kích thước body, đếm lỗi đăng nhập bằng CacheService và khóa tạm (mục 12.2); không băm mật khẩu nếu body sai định dạng hoặc quá dài. Rủi ro còn lại được chấp nhận: bộ đếm toàn cục có thể chặn cả chủ sở hữu tạm thời |
 | XSS lấy token | CSP, `textContent`, không script lạ, thư viện chép cố định |
 | Formula injection | Mục 8.1 |
-| Lộ dữ liệu qua repo | Không commit dữ liệu, xuất, ảnh chụp có số thật, `.clasprc.json`; `.gitignore`; rà trước khi push |
+| Lộ dữ liệu qua repo | Repo `monthly-finance` Private nhưng vẫn coi như có thể lộ: không commit bí mật, dữ liệu, xuất, ảnh chụp có số thật, `.clasprc.json`; `.gitignore`; rà trước khi push. Repo Public chỉ chứa `web/` |
 | Lộ qua log | Không log body, token, email, số tiền |
 | Chia sẻ nhầm Sheet | Sheet và thư mục backup để Restricted; checklist kiểm tra |
 | Mất tài khoản Google/GitHub | Bật xác minh 2 bước; giữ bản xuất ngoại tuyến |
@@ -694,10 +693,11 @@ Kiểm tra header `Origin` không được dùng làm biện pháp bảo mật.
 
 ### 13.3. Checklist trước khi nhập dữ liệu thật
 - [ ] POST không có phiên, phiên giả, phiên hết hạn, phiên sai `epoch`: đều bị từ chối.
-- [ ] ID token của tài khoản Google khác, sai `aud`: bị từ chối.
+- [ ] Mật khẩu sai bị từ chối; sai liên tiếp bị khóa tạm; khi chưa đặt mật khẩu thì mọi đăng nhập bị từ chối.
+- [ ] `NEW_PASSWORD` không còn trong Script Properties; log không chứa mật khẩu.
 - [ ] `doGet` không trả dữ liệu.
 - [ ] Sheet và thư mục backup: Restricted.
-- [ ] Quét repo và lịch sử git không có bí mật hay dữ liệu.
+- [ ] Quét cả hai repo (private và public) cùng lịch sử git: không có bí mật hay dữ liệu.
 - [ ] Nhập chuỗi `=1+1` được lưu thành văn bản.
 - [ ] Nhập `<img src=x onerror=alert(1)>` hiển thị thành chữ.
 - [ ] Xác minh 2 bước đã bật.
@@ -739,7 +739,7 @@ Bản sao cùng tài khoản Google **không** bảo vệ khi mất tài khoản
 | DEV | `localhost` | Apps Script DEV | Sheet DEV, **chỉ dữ liệu giả** |
 | PROD | GitHub Pages | Apps Script PROD | Sheet PROD |
 
-- Một repo; GitHub Actions publish **chỉ thư mục `web/`**.
+- Hai repo (ADR-011): `monthly-finance` (**Private**) chứa tài liệu, `web/`, `apps-script/`, `tests/`; một repo **Public** riêng chỉ chứa nội dung `web/` để publish GitHub Pages (gói Free chỉ publish từ repo public). Tên repo Public và cách đồng bộ chốt ở T-102 (OQ-09).
 - Apps Script quản lý nguồn trong `apps-script/`, đẩy bằng `clasp` (hoặc dán tay). `.clasp.json` của từng môi trường không commit.
 - Cập nhật PROD: tạo phiên bản mới trên **deployment hiện có** để URL `/exec` không đổi.
 - URL `/dev` chỉ dành cho người có quyền sửa script.
@@ -752,13 +752,13 @@ Bản sao cùng tài khoản Google **không** bảo vệ khi mất tài khoản
 ## 17. Folder Structure
 
 ```text
-personal-finance-hub/
+monthly-finance/              # repo Private (D-10)
 ├─ PRD.md  ARCHITECTURE.md  DESIGN.md  RULES.md  TASKS.md  PROGRESS.md  SETUP_GUIDE.md
 ├─ .gitignore
 ├─ .github/workflows/pages.yml
 ├─ web/
 │  ├─ index.html
-│  ├─ config.js                 # API_URL, GOOGLE_CLIENT_ID (không bí mật)
+│  ├─ config.js                 # API_URL (không bí mật)
 │  ├─ css/        tokens.css  base.css  components.css
 │  ├─ js/         app.js  router.js  api.js  auth.js  state.js  format.js
 │  │  ├─ components/
@@ -769,6 +769,8 @@ personal-finance-hub/
 │  └─ *.gs                      # theo bảng mục 7
 └─ tests/                       # chạy DomainCalc bằng Node; fixture giả
 ```
+
+Repo Public (tên chốt ở T-102) chỉ chứa bản sao nội dung `web/`; không có tài liệu, `apps-script/`, `tests/`.
 
 `DomainCalc.gs` viết bằng JavaScript thuần, cuối file có xuất có điều kiện (`if (typeof module !== 'undefined')`) để Node kiểm thử được. Không dùng `import/export` trong file `.gs`.
 
@@ -785,16 +787,17 @@ personal-finance-hub/
 
 | ADR | Quyết định | Trạng thái | Hệ quả |
 |---|---|---|---|
-| ADR-001 | Frontend GitHub Pages | APPROVED | Repo public; cần API riêng |
+| ADR-001 | Frontend GitHub Pages | APPROVED | Cần repo Public để publish (xem ADR-011); cần API riêng |
 | ADR-002 | Apps Script + Sheets | APPROVED | Giữ `Repository` tách biệt để có thể đổi database |
-| ADR-003 | Web app `ANYONE_ANONYMOUS` + xác thực tự viết | PROPOSED (hệ quả của ADR-002, đã nêu khi chọn A1) | Bắt buộc checklist 13.3 |
-| ADR-004 | `tokeninfo` lúc đăng nhập + phiên HMAC | PROPOSED (OQ-04) | Phụ thuộc endpoint không dành cho production |
-| ADR-005 | Vanilla JS, không build | PROPOSED | Ít công cụ, cần kỷ luật module |
-| ADR-006 | Số dẫn xuất không lưu | PROPOSED | Tránh lệch dữ liệu, tính nhiều hơn |
-| ADR-007 | Quỹ không nằm trong Accounts | PROPOSED | Tránh cộng đôi tài sản |
-| ADR-008 | Gộp thực thể quỹ, thanh toán thẻ vào Movements | PROPOSED | 16 sheet |
-| ADR-009 | Đóng sổ hai pha bằng `COMMITTED` | PROPOSED | Chịu được ghi dở |
-| ADR-010 | Tách `budget_month` khỏi `effective_date` | PROPOSED | Báo cáo ngân sách và hiệu suất quỹ dùng mốc khác nhau |
+| ADR-003 | Web app `ANYONE_ANONYMOUS` + xác thực tự viết | APPROVED 30/11/2026 | Bắt buộc checklist 13.3 |
+| ADR-004 | Mật khẩu riêng (bản băm có salt, khóa tạm khi sai) + phiên HMAC; **thay** bản cũ "`tokeninfo` lúc đăng nhập" | APPROVED 30/11/2026 (D-12) | Không phụ thuộc Google Identity/`tokeninfo`; không có xác minh 2 bước cho app |
+| ADR-005 | Vanilla JS, không build | APPROVED 30/11/2026 | Ít công cụ, cần kỷ luật module |
+| ADR-006 | Số dẫn xuất không lưu | APPROVED 30/11/2026 | Tránh lệch dữ liệu, tính nhiều hơn |
+| ADR-007 | Quỹ không nằm trong Accounts | APPROVED 30/11/2026 | Tránh cộng đôi tài sản |
+| ADR-008 | Gộp thực thể quỹ, thanh toán thẻ vào Movements | APPROVED 30/11/2026 | 16 sheet |
+| ADR-009 | Đóng sổ hai pha bằng `COMMITTED` | APPROVED 30/11/2026 | Chịu được ghi dở |
+| ADR-010 | Tách `budget_month` khỏi `effective_date` | APPROVED 30/11/2026 | Báo cáo ngân sách và hiệu suất quỹ dùng mốc khác nhau |
+| ADR-011 | Hai repo: `monthly-finance` Private (tài liệu + code) và repo Public chỉ chứa `web/` | APPROVED 30/11/2026 (D-10, D-11) | Tài liệu và mã backend không công khai; thêm bước đồng bộ `web/` (chốt ở T-102, OQ-09) |
 
 Đổi ADR `APPROVED` phải được người dùng xác nhận trước.
 
@@ -807,7 +810,8 @@ personal-finance-hub/
 | R-03 | Ghi dở trong Sheets | Trung bình | Khóa, batch, hai pha, `checkIntegrity()` |
 | R-04 | Sửa tay Sheet làm hỏng dữ liệu | Trung bình | Bảo vệ sheet, kiểm tra toàn vẹn |
 | R-05 | API chậm | Trung bình | Gộp request, đo sớm |
-| R-06 | `tokeninfo` lỗi hoặc bị giới hạn | Trung bình | Fail closed; phương án xác minh chữ ký |
+| R-06 | Mật khẩu bị đoán hoặc lộ; khóa tạm chặn nhầm chủ sở hữu | Trung bình | Cụm mật khẩu dài, bản băm có salt, khóa tạm, đổi bằng `setupPassword()` và tăng `SESSION_EPOCH` |
 | R-07 | Google/GitHub đổi quota, chính sách | Trung bình | Rà hằng năm, xuất JSON, tách Repository |
-| R-08 | Trình duyệt chặn đăng nhập Google (cookie, in-app browser) | Trung bình | Test Safari và Chrome di động; mở bằng trình duyệt thật |
+| R-08 | Trình duyệt chặn gọi API (CORS, chuyển hướng, in-app browser) | Trung bình | T-103; test Safari và Chrome di động |
+| R-10 | Repo Public lệch bản với `web/` trong repo private | Thấp | Quy trình đồng bộ ở T-102; `apiVersion` (mục 16) |
 | R-09 | AI sửa nhầm công thức | Cao | Test tự động cho DomainCalc, RULES.md |

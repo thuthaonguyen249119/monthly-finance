@@ -1,25 +1,26 @@
 # PROGRESS.md — Nhật ký tiến độ
 
 ## 1. Project Status
-**Documentation / Not Implemented.** Chưa có source code, chưa có database, chưa deploy. Chưa tính năng nào hoàn thành.
+**Documentation / Not Implemented.** Tài liệu đã được người dùng duyệt (T-002). Chưa có source code, chưa có database, chưa deploy. Chưa tính năng nào hoàn thành.
 
 ## 2. Current Phase
-Phase 0: Documentation & Requirement Validation. Tài liệu đã soạn, **chờ người dùng duyệt**.
+Phase 0 đã xong (M0: tài liệu được duyệt, 30/11/2026). Phase tiếp theo: Phase 1 Technical Foundation, bắt đầu từ T-101.
 
 ## 3. Last Updated
-30/11/2026
+30/11/2026 (Session #2, T-002)
 
 ## 4. Completed Tasks
 
 | Task | Ngày | Bằng chứng |
 |---|---|---|
 | T-001 Soạn bộ tài liệu | 30/11/2026 | 7 file; kết quả kiểm tự động ở mục 10. "Hoàn thành" nghĩa là đã soạn và kiểm cấu trúc, **chưa phải đã được duyệt** |
+| T-002 Người dùng duyệt tài liệu | 30/11/2026 | Người dùng trả lời OQ-02, OQ-05, OQ-07 và thay OQ-04 bằng đăng nhập mật khẩu trong phiên chat; quyết định D-10…D-14 ghi vào PRD 1.1; chi tiết ở Session 2026-11-30 #2 |
 
 ## 5. In-Progress Tasks
 Không có.
 
 ## 6. Blocked Tasks
-Không có. Các task sau T-002 đang chờ phụ thuộc.
+Không có. T-101 đủ phụ thuộc; các task khác đang chờ phụ thuộc.
 
 ## 7. Known Issues và điểm cần chú ý
 
@@ -27,12 +28,16 @@ Không có. Các task sau T-002 đang chờ phụ thuộc.
 |---|---|---|
 | KI-01 | Chưa chứng minh gọi được Apps Script từ GitHub Pages | T-103 |
 | KI-02 | Endpoint phải mở cho request ẩn danh; an toàn phụ thuộc code xác thực | ADR-003, checklist 13.3 |
-| KI-03 | `tokeninfo` được Google ghi là dành cho phát triển, gỡ lỗi | OQ-04, ADR-004 |
+| KI-03 | `tokeninfo` được Google ghi là dành cho phát triển, gỡ lỗi | **Đã xử lý 30/11/2026:** không còn dùng `tokeninfo` (D-12, ADR-004 bản mới) |
 | KI-04 | Chi thẻ theo tháng chốt sao kê nên lệch tháng dương lịch; tài sản ròng cần nhập khoản chưa sao kê | BR-008, BR-027 |
 | KI-05 | Người dùng tự cộng số theo danh mục; hệ thống không kiểm chứng được độ đúng của số tổng | BR-030 |
 | KI-06 | Giới hạn Supabase/Firebase/GitHub/Apps Script có thể đổi; một số mục còn `VERIFY` | ARCHITECTURE 3 |
 | KI-07 | Màu, font là PROPOSED; mã màu Amazon lấy từ nguồn bên thứ ba | OQ-06 |
 | KI-08 | SETUP_GUIDE chưa được chạy thử | Cập nhật trong T-101 đến T-201 |
+| KI-09 | Đăng nhập bằng mật khẩu: không có xác minh 2 bước cho app; ai biết URL cũng thử đoán được; khóa tạm có thể chặn nhầm chủ sở hữu | ADR-004, R-06; cụm mật khẩu dài, checklist 13.3 |
+| KI-10 | Repo Public chứa `web/` có thể lệch bản với repo private | T-102 (OQ-09), R-10 |
+| KI-11 | CONSTRUCTIONS.txt (instruction của người dùng, AI không tự sửa) còn ghi "Repo là PUBLIC", "bản trong Project là bản chuẩn", "KHÔNG commit 7 file khi OQ-05 chưa quyết định" — đã lệch với D-10, D-11 | Người dùng tự cập nhật CONSTRUCTIONS.txt |
+| KI-12 | 7 tài liệu đã được commit vào repo (commit `d0ad254`) trước khi chốt OQ-05; khi đó repo có thể đang Public | Repo đã chuyển Private; OQ-05 chốt giữ tài liệu trong repo private. Lịch sử cũ không thể thu hồi nếu đã có người tải về |
 
 ## 8. Decisions Made
 
@@ -47,14 +52,20 @@ Không có. Các task sau T-002 đang chờ phụ thuộc.
 | 30/11/2026 | D-07 | Nhập số dư tài khoản mỗi cuối tháng | Người dùng |
 | 30/11/2026 | D-08 | Thêm SETUP_GUIDE.md | Người dùng |
 | 30/11/2026 | D-09 | Hướng màu theo bảng màu website Amazon | Người dùng |
+| 30/11/2026 | D-10 | Repo `monthly-finance`, Private, giữ tài liệu và code (OQ-05) | Người dùng (T-002) |
+| 30/11/2026 | D-11 | Publish `web/` qua repo Public riêng (ADR-011) | Người dùng (T-002) |
+| 30/11/2026 | D-12 | Đăng nhập bằng mật khẩu riêng thay Sign in with Google (thay OQ-04) | Người dùng (T-002) |
+| 30/11/2026 | D-13 | `start_month` chọn trong Cài đặt, mặc định 2026-12; không nhập lịch sử (OQ-02) | Người dùng (T-002) |
+| 30/11/2026 | D-14 | Duyệt A-01…A-09 (A-01 bản sửa) và ADR-003…ADR-011 (OQ-07) | Người dùng (T-002) |
 
-Chưa duyệt: A-01…A-09, ADR-003…ADR-010, mọi design token (PRD mục 16, ARCHITECTURE 19, DESIGN).
+Chưa duyệt: mọi design token, mã màu, font, icon (OQ-06, DESIGN); các tham số ghi `PROPOSED` trong ARCHITECTURE 12.2 (số vòng băm, độ dài mật khẩu tối thiểu, ngưỡng khóa tạm) sẽ chốt ở T-104. Câu hỏi còn mở: OQ-01, OQ-03, OQ-06, OQ-08, OQ-09.
 
 ## 9. Files Changed
 
 | Ngày | File | Thay đổi |
 |---|---|---|
 | 30/11/2026 | PRD.md, ARCHITECTURE.md, DESIGN.md, RULES.md, TASKS.md, PROGRESS.md, SETUP_GUIDE.md | Tạo mới, phiên bản 0.1 |
+| 30/11/2026 | PRD.md, ARCHITECTURE.md, DESIGN.md, RULES.md, TASKS.md, PROGRESS.md, SETUP_GUIDE.md | T-002: ghi quyết định D-10…D-14; đổi đăng nhập sang mật khẩu; hai repo; trạng thái A-xx, OQ, ADR |
 
 ## 10. Test Results
 
@@ -76,11 +87,11 @@ Chưa duyệt: A-01…A-09, ADR-003…ADR-010, mọi design token (PRD mục 16,
 Giới hạn: kiểm tra tự động chỉ xét cấu trúc, mã và vài phép tính. Tính nhất quán nghiệp vụ do tác giả tự rà, chưa có người độc lập duyệt. Sơ đồ Mermaid chưa được render thử.
 
 ## 11. Next Recommended Task
-**T-002:** bạn đọc và duyệt tài liệu. Ưu tiên trả lời OQ-02 (tháng bắt đầu), OQ-04 (cách xác thực), OQ-05 (tên repo, có để tài liệu public không), OQ-07 (các giả định). Sau đó là T-101.
+**T-101: Khởi tạo repo** (phụ thuộc T-002 đã DONE). Tạo khung thư mục theo ARCHITECTURE 17, `.gitignore` theo RULES 3, README ngắn, trong repo Private `monthly-finance`.
 
 ## 12. Session Handoff Notes
 - Đọc theo thứ tự: RULES → PROGRESS → TASKS → PRD → ARCHITECTURE/DESIGN.
-- Không viết code khi T-002 chưa xong.
+- T-002 đã xong (30/11/2026). Đăng nhập là **mật khẩu riêng** (ARCH 12.2), không phải Google. Repo `monthly-finance` là Private; `web/` publish qua repo Public riêng (OQ-09 chốt ở T-102).
 - T-103 là cổng quyết định; thất bại thì dừng và hỏi.
 - Không có dữ liệu thật trong dự án. Số trong tài liệu là giả định.
 
@@ -103,6 +114,17 @@ Sao chép khối dưới đây, thêm vào đầu mục "Session Log". Không x�
 ```
 
 ## Session Log
+
+### Session 2026-11-30 #2
+- **Session Date:** 30/11/2026
+- **Task ID:** T-002
+- **Objective:** Người dùng duyệt tài liệu; trả lời OQ-02, OQ-04, OQ-05, OQ-07; duyệt giả định và ADR.
+- **Changes Made:** Đối chiếu repo với PROGRESS: phát hiện 7 tài liệu và CONSTRUCTIONS.txt đã nằm trên `main` trước khi chốt OQ-05 (KI-11, KI-12), đã báo người dùng. Ghi D-10…D-14. Đổi FR-001, ARCH 12–13 sang đăng nhập mật khẩu (sau khi so với repo `donhang` của người dùng, chọn bản chặt hơn: băm có salt, khóa tạm, không lưu mật khẩu trên trình duyệt). Thêm ADR-011 (hai repo), OQ-09, R-10. A-01…A-09 và ADR-003…ADR-011 ghi APPROVED theo câu trả lời "Duyệt hết theo gợi ý" (A-04 = 80%, A-05 = 7 ngày, A-06 = 8 giờ giữ như đã ghi).
+- **Files Modified:** PRD.md, ARCHITECTURE.md, DESIGN.md, RULES.md, TASKS.md, PROGRESS.md, SETUP_GUIDE.md.
+- **Test Results:** Không có test ứng dụng (chưa có code). Kiểm tài liệu: đã chạy tìm chuỗi `tokeninfo`, `ALLOWED_`, `CLIENT_ID`, `Gmail`, `Sign in with`, `Google Identity`, `ID token`, `repo public` trên 7 file ngày 30/11/2026 — chỉ còn ở chỗ ghi lịch sử quyết định và giới hạn GitHub Pages, không còn ở hướng dẫn hay thiết kế hiện hành.
+- **Known Issues:** KI-09…KI-12.
+- **Remaining Work:** OQ-01, OQ-03, OQ-06, OQ-08, OQ-09 còn mở (không thuộc T-002). Người dùng cập nhật CONSTRUCTIONS.txt (KI-11). Commit/push thay đổi tài liệu chờ người dùng cho phép.
+- **Next Action:** T-101.
 
 ### Session 2026-11-30 #1
 - **Session Date:** 30/11/2026
