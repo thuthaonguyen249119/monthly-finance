@@ -1,13 +1,13 @@
 # PROGRESS.md — Nhật ký tiến độ
 
 ## 1. Project Status
-**Documentation / Not Implemented.** Tài liệu đã được người dùng duyệt (T-002). Chưa có source code, chưa có database, chưa deploy. Chưa tính năng nào hoàn thành.
+**Foundation / Not Implemented.** Tài liệu đã được người dùng duyệt (T-002). Đã có khung repo (T-101), chưa có code ứng dụng, chưa có database, chưa deploy. Chưa tính năng nào hoàn thành.
 
 ## 2. Current Phase
-Phase 0 đã xong (M0: tài liệu được duyệt, 30/11/2026). Phase tiếp theo: Phase 1 Technical Foundation, bắt đầu từ T-101.
+Phase 1 Technical Foundation. Phase 0 đã xong (M0, 30/11/2026); T-101 xong.
 
 ## 3. Last Updated
-30/11/2026 (Session #2, T-002)
+30/11/2026 (Session #3, T-101)
 
 ## 4. Completed Tasks
 
@@ -15,12 +15,13 @@ Phase 0 đã xong (M0: tài liệu được duyệt, 30/11/2026). Phase tiếp t
 |---|---|---|
 | T-001 Soạn bộ tài liệu | 30/11/2026 | 7 file; kết quả kiểm tự động ở mục 10. "Hoàn thành" nghĩa là đã soạn và kiểm cấu trúc, **chưa phải đã được duyệt** |
 | T-002 Người dùng duyệt tài liệu | 30/11/2026 | Người dùng trả lời OQ-02, OQ-05, OQ-07 và thay OQ-04 bằng đăng nhập mật khẩu trong phiên chat; quyết định D-10…D-14 ghi vào PRD 1.1; chi tiết ở Session 2026-11-30 #2 |
+| T-101 Khởi tạo repo | 30/11/2026 | `.gitignore` + khung thư mục; `git check-ignore` trên 11 file thử đều bị bỏ qua (TASKS T-101) |
 
 ## 5. In-Progress Tasks
 Không có.
 
 ## 6. Blocked Tasks
-Không có. T-101 đủ phụ thuộc; các task khác đang chờ phụ thuộc.
+Không có. T-102 và T-105 đủ phụ thuộc; các task khác đang chờ phụ thuộc.
 
 ## 7. Known Issues và điểm cần chú ý
 
@@ -65,6 +66,7 @@ Chưa duyệt: mọi design token, mã màu, font, icon (OQ-06, DESIGN); các th
 | Ngày | File | Thay đổi |
 |---|---|---|
 | 30/11/2026 | PRD.md, ARCHITECTURE.md, DESIGN.md, RULES.md, TASKS.md, PROGRESS.md, SETUP_GUIDE.md | Tạo mới, phiên bản 0.1 |
+| 30/11/2026 | .gitignore, README.md, web/, apps-script/, tests/ (.gitkeep), TASKS.md, PROGRESS.md | T-101: khung repo |
 | 30/11/2026 | PRD.md, ARCHITECTURE.md, DESIGN.md, RULES.md, TASKS.md, PROGRESS.md, SETUP_GUIDE.md | T-002: ghi quyết định D-10…D-14; đổi đăng nhập sang mật khẩu; hai repo; trạng thái A-xx, OQ, ADR |
 
 ## 10. Test Results
@@ -87,7 +89,7 @@ Chưa duyệt: mọi design token, mã màu, font, icon (OQ-06, DESIGN); các th
 Giới hạn: kiểm tra tự động chỉ xét cấu trúc, mã và vài phép tính. Tính nhất quán nghiệp vụ do tác giả tự rà, chưa có người độc lập duyệt. Sơ đồ Mermaid chưa được render thử.
 
 ## 11. Next Recommended Task
-**T-101: Khởi tạo repo** (phụ thuộc T-002 đã DONE). Tạo khung thư mục theo ARCHITECTURE 17, `.gitignore` theo RULES 3, README ngắn, trong repo Private `monthly-finance`.
+**T-102: Publish trang trống lên Pages** qua repo Public riêng. Trước tiên phải chốt OQ-09 (tên repo Public, cách đồng bộ `web/`). T-105 (khung test DomainCalc) cũng đủ phụ thuộc và không cần người dùng thao tác.
 
 ## 12. Session Handoff Notes
 - Đọc theo thứ tự: RULES → PROGRESS → TASKS → PRD → ARCHITECTURE/DESIGN.
@@ -114,6 +116,17 @@ Sao chép khối dưới đây, thêm vào đầu mục "Session Log". Không x�
 ```
 
 ## Session Log
+
+### Session 2026-11-30 #3
+- **Session Date:** 30/11/2026
+- **Task ID:** T-101
+- **Objective:** Khung repo an toàn trong repo Private `monthly-finance`.
+- **Changes Made:** Tạo `.gitignore` (đủ mục RULES 3, thêm `.env`, `tests/fixtures/real/`, `*.real.json`, `node_modules/`, file rác hệ điều hành), `README.md` ngắn, thư mục theo ARCHITECTURE 17 giữ bằng `.gitkeep`.
+- **Files Modified:** .gitignore, README.md, web/css/.gitkeep, web/js/components/.gitkeep, web/js/pages/.gitkeep, web/vendor/.gitkeep, apps-script/.gitkeep, tests/.gitkeep, TASKS.md, PROGRESS.md.
+- **Test Results:** Đã chạy – đạt (30/11/2026 07:02 UTC): `git check-ignore` 11/11 file thử bị bỏ qua, 5/5 file đối chứng không bị bỏ qua; xem TASKS T-101.
+- **Known Issues:** Không có mới. Lưu ý: `*.csv` bị bỏ qua toàn bộ, kể cả fixture giả; fixture test dùng JSON.
+- **Remaining Work:** Không.
+- **Next Action:** Chốt OQ-09 rồi làm T-102; hoặc T-105.
 
 ### Session 2026-11-30 #2
 - **Session Date:** 30/11/2026

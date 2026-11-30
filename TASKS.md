@@ -36,7 +36,7 @@ Sơ đồ là thứ tự phase; thứ tự chính xác theo mục 4. Lưu ý: T-
 |---|---|---|---|---|
 | T-001 | Soạn bộ tài liệu | P0 | Không | DONE |
 | T-002 | Người dùng duyệt tài liệu | P0 | T-001 | DONE |
-| T-101 | Khởi tạo repo | P0 | T-002 | TODO |
+| T-101 | Khởi tạo repo | P0 | T-002 | DONE |
 | T-102 | Publish trang trống lên Pages (qua repo Public riêng) | P0 | T-101 | TODO |
 | T-103 | Spike gọi Apps Script từ Pages (cổng quyết định) | P0 | T-102 | TODO |
 | T-104 | Đăng nhập bằng mật khẩu và phiên | P0 | T-103 | TODO |
@@ -140,7 +140,8 @@ Một task chỉ được bắt đầu khi **mọi** task ở cột Phụ thuộ
 - **Kết quả cần đạt:** Repo có khung, chưa có dữ liệu
 - **Acceptance Criteria:** Đúng cấu trúc ARCH 17; .gitignore đủ mục RULES 3
 - **Test Cases:** Tạo file thử .clasprc.json và .csv, xác nhận git bỏ qua
-- **Trạng thái:** `TODO`
+- **Trạng thái:** `DONE`
+- **Bằng chứng:** 30/11/2026 07:02 UTC. Tạo `.gitignore`, `README.md`, khung `web/css`, `web/js/components`, `web/js/pages`, `web/vendor`, `apps-script/`, `tests/` (giữ bằng `.gitkeep`). Đã chạy `git check-ignore` trên 11 file thử: `.clasprc.json`, `.clasp.json`, `apps-script/.clasp.json`, `.env`, `prod.env`, `thu.csv`, `web/thu.xlsx`, `exports/a.json`, `backups/b.json`, `tests/fixtures/real/c.json`, `tests/d.real.json` → cả 11 bị bỏ qua; đối chứng `.gitkeep`, `README.md`, `.gitignore` không bị bỏ qua; `git status` không hiện file thử; đã xóa file thử. Kết quả: đạt. `.github/workflows/pages.yml`, `web/index.html`, `web/config.js` và các file JS thuộc task sau (T-102 trở đi).
 
 #### T-102 — Publish trang trống lên Pages
 - **Mục tiêu:** Có URL HTTPS
