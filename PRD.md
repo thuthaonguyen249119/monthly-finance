@@ -2,7 +2,7 @@
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Phiên bản | 0.1 (chờ chủ sản phẩm duyệt) |
+| Phiên bản | 0.2 (đã duyệt ở T-002, 30/11/2026) |
 | Ngày soạn | 30/11/2026 |
 | Trạng thái dự án | Documentation / Not Implemented |
 | Tên app | Personal Finance Hub (**PROPOSED**, tên tạm) |
@@ -39,6 +39,12 @@ Vòng đời một tháng:
 | D-07 | Người dùng nhập số dư thực của các tài khoản tiền **mỗi cuối tháng** |
 | D-08 | Bộ tài liệu gồm 6 file chuẩn và thêm `SETUP_GUIDE.md` |
 | D-09 | Hướng màu: theo bảng màu website Amazon (mã màu cụ thể vẫn `PROPOSED`, xem DESIGN.md) |
+| D-10 | Tên repo `monthly-finance`; repo này để **Private**, chứa tài liệu và code (OQ-05). *Phần "Private" đã được thay bởi D-15* |
+| D-11 | Frontend publish từ **một repo Public riêng chỉ chứa `web/`** (ADR-011). *Đã được thay bởi D-15, chưa từng triển khai* |
+| D-12 | Đăng nhập bằng **mật khẩu riêng** do chủ sở hữu đặt, không dùng Sign in with Google (thay OQ-04, ADR-004 bản mới) |
+| D-13 | `start_month` do người dùng chọn trong Cài đặt, mặc định `2026-12`; không nhập dữ liệu lịch sử (OQ-02, A-03) |
+| D-14 | Duyệt giả định A-01…A-09 (A-01 bản sửa) và ADR-003…ADR-011 (OQ-07) |
+| D-15 | Repo `monthly-finance` chuyển **Public**; mọi thứ ở một repo. GitHub Pages publish trực tiếp từ repo này bằng GitHub Actions, **chỉ đóng gói `web/`**. Chấp nhận tài liệu công khai. Thay D-10 (phần Private), D-11; ADR-011 hết hiệu lực; OQ-09 không còn áp dụng (người dùng, 30/11/2026, T-102) |
 
 ## 2. Problem Statement
 
@@ -89,7 +95,7 @@ Mở rộng nhiều người dùng không thuộc MVP. Dữ liệu dùng khóa �
 ## 7. User Journey
 
 ### 7.1. Thiết lập lần đầu
-1. Đăng nhập Google.
+1. Đăng nhập bằng mật khẩu.
 2. Tạo tài khoản tiền và thẻ (hiện tại: MBBank, VPBank, VIB, HSBC là **dữ liệu do người dùng nhập**, không nằm trong code).
 3. Tạo nhóm/danh mục, gán tài khoản mặc định.
 4. Tạo quỹ tiết kiệm (có một quỹ đánh dấu "tiền lẻ") và quỹ đầu tư, nhập giá trị mở đầu.
@@ -114,12 +120,12 @@ Nhập giá trị chốt chứng chỉ quỹ (và tiết kiệm nếu chưa có)
 Ưu tiên: **P0** bắt buộc cho MVP; **P1** nên có trong MVP; **P2** sau MVP.
 
 ### FR-001 — Đăng nhập một chủ sở hữu (P0)
-- **Mô tả:** Chỉ tài khoản Google được cho phép mới đọc/ghi được dữ liệu.
-- **Đầu vào:** Google ID token.
-- **Xử lý:** Máy chủ xác minh token, đối chiếu danh sách cho phép, cấp phiên có hạn.
+- **Mô tả:** Chỉ người biết mật khẩu của chủ sở hữu mới đọc/ghi được dữ liệu (D-12).
+- **Đầu vào:** Mật khẩu (cụm mật khẩu dài) nhập ở màn đăng nhập; không lưu trên trình duyệt.
+- **Xử lý:** Máy chủ so bản băm mật khẩu (lưu trong Script Properties), giới hạn số lần sai, cấp phiên có hạn (ARCHITECTURE 12).
 - **Kết quả:** Vào app hoặc bị từ chối.
-- **Ngoại lệ:** Token hết hạn, sai tài khoản, phiên bị thu hồi.
-- **Nghiệm thu:** Request không có phiên hợp lệ không nhận được bất kỳ dữ liệu tài chính nào; tài khoản khác bị từ chối.
+- **Ngoại lệ:** Sai mật khẩu; bị khóa tạm do sai nhiều lần; phiên hết hạn hoặc bị thu hồi; chưa đặt mật khẩu trên máy chủ (từ chối mọi đăng nhập).
+- **Nghiệm thu:** Request không có phiên hợp lệ không nhận được bất kỳ dữ liệu tài chính nào; mật khẩu sai bị từ chối; sai liên tiếp bị khóa tạm.
 
 ### FR-002 — Quản lý tài khoản tiền và thẻ (P0)
 - **Mô tả:** Tạo, sửa, ẩn, ngừng dùng tài khoản loại `DEBIT`, `CASH`, `OTHER_CASH`, `CREDIT_CARD`. Tài khoản tiết kiệm và đầu tư được quản lý ở module Quỹ (FR-016, FR-018) để không bị cộng hai lần.
@@ -652,29 +658,32 @@ Tiêu chí từng yêu cầu nằm ở mục 8 và 9. Tiêu chí nghiệm thu s�
 
 ## 16. Assumptions & Open Questions
 
-### 16.1. Giả định đang dùng (PROPOSED, có thể sửa)
+### 16.1. Giả định
 
-| Mã | Giả định |
-|---|---|
-| A-01 | Một người dùng, một tài khoản Google `@gmail.com` |
-| A-02 | Quỹ tiết kiệm và đầu tư quản lý ở module Quỹ, không tạo thêm trong Accounts |
-| A-03 | Không nhập dữ liệu lịch sử trước tháng bắt đầu; chỉ nhập giá trị mở đầu |
-| A-04 | Ngưỡng "gần chạm ngân sách" = đã chi ≥ 80% khả dụng |
-| A-05 | Ngưỡng "sắp đến hạn thẻ" = 7 ngày |
-| A-06 | Phiên đăng nhập 8 giờ |
-| A-07 | Giữ 12 bản sao lưu gần nhất, thêm bản cuối mỗi năm |
-| A-08 | Đóng sổ yêu cầu mọi dòng chi `CONFIRMED` |
-| A-09 | Số chuyển tiết kiệm thật bằng đúng số quyết định (BR-018) |
+Cả 9 giả định được người dùng duyệt ở T-002 ngày 30/11/2026. Muốn đổi phải được người dùng xác nhận lại.
+
+| Mã | Giả định | Trạng thái |
+|---|---|---|
+| A-01 | Một người dùng; đăng nhập bằng một mật khẩu riêng (sửa từ "một tài khoản Google `@gmail.com`" theo D-12) | APPROVED |
+| A-02 | Quỹ tiết kiệm và đầu tư quản lý ở module Quỹ, không tạo thêm trong Accounts | APPROVED |
+| A-03 | Không nhập dữ liệu lịch sử trước tháng bắt đầu; chỉ nhập giá trị mở đầu | APPROVED |
+| A-04 | Ngưỡng "gần chạm ngân sách" = đã chi ≥ 80% khả dụng (giá trị mặc định, đổi được trong Cài đặt) | APPROVED |
+| A-05 | Ngưỡng "sắp đến hạn thẻ" = 7 ngày (giá trị mặc định, đổi được trong Cài đặt) | APPROVED |
+| A-06 | Phiên đăng nhập 8 giờ | APPROVED |
+| A-07 | Giữ 12 bản sao lưu gần nhất, thêm bản cuối mỗi năm | APPROVED |
+| A-08 | Đóng sổ yêu cầu mọi dòng chi `CONFIRMED` | APPROVED |
+| A-09 | Số chuyển tiết kiệm thật bằng đúng số quyết định (BR-018) | APPROVED |
 
 ### 16.2. Câu hỏi mở
 
-| Mã | Câu hỏi | Cần trước task |
-|---|---|---|
-| OQ-01 | Tên app chính thức? | T-301 |
-| OQ-02 | Tháng bắt đầu dùng app? Có cần nhập lịch sử không? | T-501 |
-| OQ-03 | Ngày chốt sao kê và ngày đến hạn của từng thẻ (nhập trong app, không đưa vào repo) | Khi nhập dữ liệu thật |
-| OQ-04 | Chấp nhận cách xác thực dùng `tokeninfo` lúc đăng nhập (ADR-004) hay yêu cầu xác minh chữ ký trong code? | T-104 |
-| OQ-05 | Tên repo? Có chấp nhận để bộ tài liệu này trong repo public không? | T-101 |
-| OQ-06 | Duyệt các mã màu, font, icon trong DESIGN.md? | T-301 |
-| OQ-07 | Duyệt các giả định A-04 đến A-09? | T-501, T-701, T-1202 |
-| OQ-08 | Phí và lãi thẻ ghi vào danh mục nào? | T-601 |
+| Mã | Câu hỏi | Cần trước task | Trạng thái |
+|---|---|---|---|
+| OQ-01 | Tên app chính thức? | T-301 | Mở |
+| OQ-02 | Tháng bắt đầu dùng app? Có cần nhập lịch sử không? | T-501 | **Đã trả lời 30/11/2026:** người dùng chọn trong Cài đặt, mặc định `2026-12`; không nhập lịch sử (D-13) |
+| OQ-03 | Ngày chốt sao kê và ngày đến hạn của từng thẻ (nhập trong app, không đưa vào repo) | Khi nhập dữ liệu thật | Mở |
+| OQ-04 | Chấp nhận cách xác thực dùng `tokeninfo` lúc đăng nhập (ADR-004) hay yêu cầu xác minh chữ ký trong code? | T-104 | **Không còn áp dụng 30/11/2026:** đổi sang mật khẩu riêng (D-12) |
+| OQ-05 | Tên repo? Có chấp nhận để bộ tài liệu này trong repo public không? | T-101 | **Đã trả lời 30/11/2026:** tên `monthly-finance` (D-10). Ban đầu chọn Private; sau đó (T-102) người dùng chuyển repo sang **Public** và chấp nhận tài liệu công khai (D-15) |
+| OQ-06 | Duyệt các mã màu, font, icon trong DESIGN.md? | T-301 | Mở |
+| OQ-07 | Duyệt các giả định A-04 đến A-09? | T-501, T-701, T-1202 | **Đã trả lời 30/11/2026:** duyệt A-01…A-09 và ADR-003…ADR-011 (D-14) |
+| OQ-08 | Phí và lãi thẻ ghi vào danh mục nào? | T-601 | Mở |
+| OQ-09 | Tên repo Public chứa `web/` và cách đồng bộ `web/` từ repo private sang đó? | T-102 | **Không còn áp dụng 30/11/2026:** chỉ dùng một repo Public (D-15) |

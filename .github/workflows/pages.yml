@@ -1,0 +1,54 @@
+# T-102: publish CHỈ thư mục web/ lên GitHub Pages (ARCHITECTURE 16, D-15).
+# Tài liệu, apps-script/, tests/ không nằm trong gói publish.
+# Action chính thức của GitHub (giấy phép MIT), cố định theo mã commit; tag ghi ở chú thích.
+name: Deploy web to Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Chuẩn bị gói web/
+        run: |
+          set -euo pipefail
+          test -f web/index.html
+          rm -rf _site
+          cp -a web _site
+          find _site -name .gitkeep -type f -delete
+          touch _site/.nojekyll
+          echo "Các file sẽ publish:"; find _site -type f | sort
+
+      - name: Cấu hình Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Đóng gói
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

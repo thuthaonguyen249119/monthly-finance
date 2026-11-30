@@ -1,6 +1,6 @@
 # TASKS.md — Lộ trình và Backlog
 
-Phiên bản 0.1 · 30/11/2026 · Trạng thái hợp lệ: `TODO` / `IN_PROGRESS` / `BLOCKED` / `DONE`.
+Phiên bản 0.2 · 30/11/2026 · Trạng thái hợp lệ: `TODO` / `IN_PROGRESS` / `BLOCKED` / `DONE`.
 Không đánh dấu `DONE` nếu chưa có bằng chứng. Mỗi task nhắm vừa một phiên làm việc; nếu quá lớn, tách thành `T-xxxa`, `T-xxxb` trước khi làm.
 
 ## 1. Development Roadmap
@@ -35,11 +35,11 @@ Sơ đồ là thứ tự phase; thứ tự chính xác theo mục 4. Lưu ý: T-
 | ID | Tên | Ưu tiên | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|
 | T-001 | Soạn bộ tài liệu | P0 | Không | DONE |
-| T-002 | Người dùng duyệt tài liệu | P0 | T-001 | TODO |
-| T-101 | Khởi tạo repo | P0 | T-002 | TODO |
-| T-102 | Publish trang trống lên Pages | P0 | T-101 | TODO |
+| T-002 | Người dùng duyệt tài liệu | P0 | T-001 | DONE |
+| T-101 | Khởi tạo repo | P0 | T-002 | DONE |
+| T-102 | Publish trang trống lên Pages | P0 | T-101 | IN_PROGRESS |
 | T-103 | Spike gọi Apps Script từ Pages (cổng quyết định) | P0 | T-102 | TODO |
-| T-104 | Đăng nhập Google và phiên | P0 | T-103 | TODO |
+| T-104 | Đăng nhập bằng mật khẩu và phiên | P0 | T-103 | TODO |
 | T-105 | Khung test cho DomainCalc | P0 | T-101 | TODO |
 | T-201 | Schema và initDatabase | P0 | T-104 | TODO |
 | T-202 | Repository và Validation | P0 | T-201, T-105 | TODO |
@@ -126,7 +126,8 @@ Một task chỉ được bắt đầu khi **mọi** task ở cột Phụ thuộ
 - **Kết quả cần đạt:** Quyết định được ghi
 - **Acceptance Criteria:** OQ-02, OQ-04, OQ-05, OQ-07 có câu trả lời; mục D mới ghi vào PRD
 - **Test Cases:** Rà từng OQ: có trả lời hoặc ghi hoãn kèm task bị ảnh hưởng
-- **Trạng thái:** `TODO`
+- **Trạng thái:** `DONE`
+- **Bằng chứng:** 30/11/2026, người dùng trả lời trong phiên chat: OQ-02 (D-13), OQ-05 (D-10, D-11), OQ-04 thay bằng đăng nhập mật khẩu (D-12), OQ-07 "Duyệt hết theo gợi ý" (D-14). Đã ghi vào PRD 1.1, 16.1, 16.2; ARCHITECTURE 1, 4, 6, 7, 12, 13, 16, 17, 19, 20; DESIGN 11.8; RULES 8; SETUP_GUIDE; TASKS T-102, T-104; PROGRESS. Rà từng OQ bắt buộc: cả 4 có trả lời, không có mục hoãn. OQ-01, OQ-03, OQ-06, OQ-08 và OQ-09 (mới) vẫn mở, không thuộc AC của T-002.
 
 ### Phase 1: Technical Foundation
 
@@ -139,18 +140,22 @@ Một task chỉ được bắt đầu khi **mọi** task ở cột Phụ thuộ
 - **Kết quả cần đạt:** Repo có khung, chưa có dữ liệu
 - **Acceptance Criteria:** Đúng cấu trúc ARCH 17; .gitignore đủ mục RULES 3
 - **Test Cases:** Tạo file thử .clasprc.json và .csv, xác nhận git bỏ qua
-- **Trạng thái:** `TODO`
+- **Trạng thái:** `DONE`
+- **Bằng chứng:** 30/11/2026 07:02 UTC. Tạo `.gitignore`, `README.md`, khung `web/css`, `web/js/components`, `web/js/pages`, `web/vendor`, `apps-script/`, `tests/` (giữ bằng `.gitkeep`). Đã chạy `git check-ignore` trên 11 file thử: `.clasprc.json`, `.clasp.json`, `apps-script/.clasp.json`, `.env`, `prod.env`, `thu.csv`, `web/thu.xlsx`, `exports/a.json`, `backups/b.json`, `tests/fixtures/real/c.json`, `tests/d.real.json` → cả 11 bị bỏ qua; đối chứng `.gitkeep`, `README.md`, `.gitignore` không bị bỏ qua; `git status` không hiện file thử; đã xóa file thử. Kết quả: đạt. `.github/workflows/pages.yml`, `web/index.html`, `web/config.js` và các file JS thuộc task sau (T-102 trở đi).
 
 #### T-102 — Publish trang trống lên Pages
 - **Mục tiêu:** Có URL HTTPS
-- **Mô tả:** GitHub Actions chỉ publish web/
-- **File liên quan:** .github/workflows/pages.yml, web/index.html
+- **Mô tả:** Workflow GitHub Actions publish chỉ thư mục web/ của repo Public monthly-finance (D-15); trang trống web/index.html
+- **File liên quan:** .github/workflows/pages.yml, web/index.html, SETUP_GUIDE.md Phần 2
 - **Phụ thuộc:** T-101
 - **Độ ưu tiên:** P0
 - **Kết quả cần đạt:** Trang chạy trên github.io
-- **Acceptance Criteria:** Chỉ nội dung web/ truy cập được
-- **Test Cases:** Mở URL; thử URL của PRD.md và apps-script/ phải 404
-- **Trạng thái:** `TODO`
+- **Acceptance Criteria:** Chỉ nội dung web/ truy cập được trên Pages
+- **Test Cases:** Mở URL; thử URL của PRD.md và apps-script/ phải 404; log workflow chỉ liệt kê file của web/
+- **Trạng thái:** `IN_PROGRESS` (Chờ người dùng kiểm)
+- **Ghi chú:** 30/11/2026 người dùng đổi hướng: bỏ repo Public riêng (`finance`) và đồng bộ, dùng repo `monthly-finance` Public (D-15). Phần làm theo hướng cũ chưa commit đã bỏ.
+- **Bằng chứng một phần (30/11/2026 07:54 UTC, AI chạy cục bộ):** `pages.yml` đọc được bằng pyyaml; trigger `push main` (paths `web/**`, `pages.yml`) + `workflow_dispatch`; quyền `contents: read, pages: write, id-token: write`; 4 action chính thức cố định theo mã commit (tra bằng `git ls-remote` cùng ngày): checkout v7.0.1, configure-pages v6.0.0, upload-pages-artifact v5.0.0, deploy-pages v5.0.1. Bước "Chuẩn bị gói web/": `bash -n` đạt; chạy thử trên bản sao repo → gói chỉ có `.nojekyll`, `index.html` (không `.md`, `apps-script/`, `tests/`, `.github/`, `.gitkeep`). Rà lịch sử git: không có bí mật; commit `d0ad254` lộ email tác giả (KI-15).
+- **Chờ người dùng kiểm:** SETUP_GUIDE Phần 2, bước 3, 4, 5. Chưa chạy trên GitHub thật.
 
 #### T-103 — Spike gọi Apps Script từ Pages (cổng quyết định)
 - **Mục tiêu:** Chứng minh A1 khả thi
@@ -163,15 +168,15 @@ Một task chỉ được bắt đầu khi **mọi** task ở cột Phụ thuộ
 - **Test Cases:** Gọi thành công; body lỗi trả JSON lỗi; doGet không trả dữ liệu
 - **Trạng thái:** `TODO`
 
-#### T-104 — Đăng nhập Google và phiên
+#### T-104 — Đăng nhập bằng mật khẩu và phiên
 - **Mục tiêu:** Chỉ chủ sở hữu vào được
-- **Mô tả:** AuthService theo ARCH 12; CSP
+- **Mô tả:** AuthService theo ARCH 12.2 (bản băm có salt, setupPassword, khóa tạm, phiên HMAC); CSP
 - **File liên quan:** apps-script/AuthService.gs, Config.gs, web/js/auth.js
 - **Phụ thuộc:** T-103
 - **Độ ưu tiên:** P0
 - **Kết quả cần đạt:** Đăng nhập, đăng xuất, thu hồi
-- **Acceptance Criteria:** Fail closed; bí mật trong Script Properties; CSP không chặn đăng nhập
-- **Test Cases:** Đúng tài khoản; tài khoản khác; thiếu/giả/hết hạn/sai epoch; sai aud
+- **Acceptance Criteria:** Fail closed (kể cả khi chưa đặt mật khẩu); chỉ bản băm trong Script Properties; NEW_PASSWORD bị xóa sau setup; mật khẩu không lưu trên trình duyệt, không xuất hiện trong log; CSP không chặn gọi API
+- **Test Cases:** Mật khẩu đúng; mật khẩu sai; sai liên tiếp bị khóa tạm rồi mở lại sau thời gian khóa; chưa đặt mật khẩu; phiên thiếu/giả/hết hạn/sai epoch; đổi mật khẩu làm mất hiệu lực phiên cũ
 - **Trạng thái:** `TODO`
 
 #### T-105 — Khung test cho DomainCalc

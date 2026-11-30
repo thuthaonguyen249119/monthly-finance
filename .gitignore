@@ -1,0 +1,27 @@
+# Personal Finance Hub — các file KHÔNG được đưa vào repo (RULES.md mục 3, mục 8)
+
+# Cấu hình clasp (chứa ID script / thông tin đăng nhập)
+.clasp.json
+.clasprc.json
+
+# Biến môi trường, bí mật
+.env
+*.env
+
+# Dữ liệu tài chính: file xuất, bản sao lưu, bảng tính
+exports/
+backups/
+*.xlsx
+*.csv
+
+# Fixture chứa dữ liệu thật (fixture giả gắn [TEST] thì được commit)
+tests/fixtures/real/
+*.real.json
+
+# Công cụ, hệ điều hành
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Gói publish tạm khi chạy thử workflow Pages
+_site/

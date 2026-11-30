@@ -364,7 +364,7 @@ Desktop (12 cột)                         Mobile (375)
 | Dữ liệu vào | Settings, danh mục |
 | Empty / Loading / Error | Nhật ký trống: "Chưa có thay đổi" / skeleton / sao lưu lỗi hiện banner |
 
-Màn đăng nhập: tên app, nút Sign in with Google (giữ nguyên kiểu nút chuẩn của Google), câu giải thích; lỗi chung khi bị từ chối.
+Màn đăng nhập: tên app, ô mật khẩu (có nhãn, `type="password"`, nút hiện/ẩn có `aria-label`), một nút chính "Đăng nhập", câu giải thích; lỗi chung khi bị từ chối hoặc bị khóa tạm ("Đăng nhập tạm bị khóa, thử lại sau ít phút"). Không có ô "ghi nhớ mật khẩu" (D-12).
 
 ## 12. Charts & Data Visualization
 
