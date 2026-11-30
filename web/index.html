@@ -3,13 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <!-- connect-src: Apps Script /exec chuyển hướng sang script.googleusercontent.com (VERIFY ở T-103). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex">
   <title>Personal Finance Hub</title>
+  <script type="module" src="js/spike.js"></script>
 </head>
 <body>
-  <!-- T-102: trang trống để kiểm tra publish. Giao diện thật làm từ T-301. CSP bổ sung connect-src ở T-103/T-104. -->
+  <!-- Giao diện thật làm từ T-301. Phần dưới là trang thử kết nối của T-103, gỡ ở T-302. -->
   <h1>Personal Finance Hub</h1>
   <p>Đang xây dựng.</p>
+
+  <h2>Kiểm tra kết nối máy chủ (T-103)</h2>
+  <p>
+    <button type="button" id="spike-ok">Kiểm tra kết nối</button>
+    <button type="button" id="spike-bad">Thử gửi yêu cầu sai</button>
+  </p>
+  <pre id="spike-result" aria-live="polite"></pre>
 </body>
 </html>

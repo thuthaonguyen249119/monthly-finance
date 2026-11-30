@@ -37,8 +37,8 @@ Sơ đồ là thứ tự phase; thứ tự chính xác theo mục 4. Lưu ý: T-
 | T-001 | Soạn bộ tài liệu | P0 | Không | DONE |
 | T-002 | Người dùng duyệt tài liệu | P0 | T-001 | DONE |
 | T-101 | Khởi tạo repo | P0 | T-002 | DONE |
-| T-102 | Publish trang trống lên Pages | P0 | T-101 | IN_PROGRESS |
-| T-103 | Spike gọi Apps Script từ Pages (cổng quyết định) | P0 | T-102 | TODO |
+| T-102 | Publish trang trống lên Pages | P0 | T-101 | DONE |
+| T-103 | Spike gọi Apps Script từ Pages (cổng quyết định) | P0 | T-102 | IN_PROGRESS |
 | T-104 | Đăng nhập bằng mật khẩu và phiên | P0 | T-103 | TODO |
 | T-105 | Khung test cho DomainCalc | P0 | T-101 | TODO |
 | T-201 | Schema và initDatabase | P0 | T-104 | TODO |
@@ -152,7 +152,8 @@ Một task chỉ được bắt đầu khi **mọi** task ở cột Phụ thuộ
 - **Kết quả cần đạt:** Trang chạy trên github.io
 - **Acceptance Criteria:** Chỉ nội dung web/ truy cập được trên Pages
 - **Test Cases:** Mở URL; thử URL của PRD.md và apps-script/ phải 404; log workflow chỉ liệt kê file của web/
-- **Trạng thái:** `IN_PROGRESS` (Chờ người dùng kiểm)
+- **Trạng thái:** `DONE`
+- **Bằng chứng:** 30/11/2026. Lần chạy 1 của workflow (ngay khi merge PR #1, commit `8d79c6b`) lỗi ở "Cấu hình Pages" do Pages chưa bật; một lần build theo chế độ nhánh đã chạy trước khi người dùng chuyển Source. Người dùng chọn Source = GitHub Actions; AI chạy lại (run 46377651075, lần 2) lúc 08:02 UTC: cả 6 bước thành công, log liệt kê đúng `_site/.nojekyll`, `_site/index.html`, URL `https://thuthaonguyen249119.github.io/monthly-finance/`. Người dùng kiểm và xác nhận đạt cả 3: trang hiện "Personal Finance Hub / Đang xây dựng.", `PRD.md` → 404, `PRD.html` → 404.
 - **Ghi chú:** 30/11/2026 người dùng đổi hướng: bỏ repo Public riêng (`finance`) và đồng bộ, dùng repo `monthly-finance` Public (D-15). Phần làm theo hướng cũ chưa commit đã bỏ.
 - **Bằng chứng một phần (30/11/2026 07:54 UTC, AI chạy cục bộ):** `pages.yml` đọc được bằng pyyaml; trigger `push main` (paths `web/**`, `pages.yml`) + `workflow_dispatch`; quyền `contents: read, pages: write, id-token: write`; 4 action chính thức cố định theo mã commit (tra bằng `git ls-remote` cùng ngày): checkout v7.0.1, configure-pages v6.0.0, upload-pages-artifact v5.0.0, deploy-pages v5.0.1. Bước "Chuẩn bị gói web/": `bash -n` đạt; chạy thử trên bản sao repo → gói chỉ có `.nojekyll`, `index.html` (không `.md`, `apps-script/`, `tests/`, `.github/`, `.gitkeep`). Rà lịch sử git: không có bí mật; commit `d0ad254` lộ email tác giả (KI-15).
 - **Chờ người dùng kiểm:** SETUP_GUIDE Phần 2, bước 3, 4, 5. Chưa chạy trên GitHub thật.
@@ -166,7 +167,11 @@ Một task chỉ được bắt đầu khi **mọi** task ở cột Phụ thuộ
 - **Kết quả cần đạt:** Biên bản spike trong PROGRESS.md
 - **Acceptance Criteria:** Nhận được JSON trên Chrome máy tính và trình duyệt điện thoại; nếu không đạt thì DỪNG, hỏi người dùng
 - **Test Cases:** Gọi thành công; body lỗi trả JSON lỗi; doGet không trả dữ liệu
-- **Trạng thái:** `TODO`
+- **Trạng thái:** `IN_PROGRESS` (Chờ người dùng deploy và kiểm)
+- **File đã tạo:** apps-script/appsscript.json (`USER_DEPLOYING`, `ANYONE_ANONYMOUS`, `Asia/Ho_Chi_Minh`, V8), apps-script/Main.gs (`doGet` chỉ báo sống; `doPost` → `handleRequest_` với bảng action, chỉ `spike.echo`; giới hạn body 20.000 ký tự `PROPOSED`; lỗi trả `VALIDATION_ERROR`/`INTERNAL`), web/config.js (`API_URL` trống), web/js/api.js (`callApi`, `ApiError`), web/js/spike.js, web/index.html (nút thử; CSP thêm `connect-src` script.google.com, script.googleusercontent.com `VERIFY`).
+- **Bằng chứng một phần (30/11/2026 08:05 UTC, AI chạy cục bộ):** Node v22: `handleRequest_` 12/12 test đạt (echo, cắt 200 ký tự, body rỗng, JSON hỏng, mảng, null, thiếu action, action lạ, `__proto__`, `toString`, quá lớn); `api.js` 8/8 đạt (định dạng POST text/plain, 4 khóa body, requestId UUID và giữ requestId truyền vào, thiếu API_URL, lỗi mạng, không phải JSON, JSON null, lỗi máy chủ, `ok` khác true). Playwright: CSP chặn `fetch` tới origin lạ (đạt).
+- **Không chạy được trong môi trường AI:** test trình duyệt đầu-cuối với chuyển hướng giả lập của Apps Script — 3 cách (route trang, route context, máy chủ HTTPS giả + host-resolver) đều lỗi `ERR_TUNNEL_CONNECTION_FAILED` do proxy bắt buộc của sandbox; dừng theo quy tắc lỗi lặp. Phần này thay bằng kiểm thật của người dùng.
+- **Chờ người dùng kiểm:** SETUP_GUIDE Phần 4.1, bước 7 (doGet) và 8 (Chrome máy tính + trình duyệt điện thoại, 2 nút).
 
 #### T-104 — Đăng nhập bằng mật khẩu và phiên
 - **Mục tiêu:** Chỉ chủ sở hữu vào được

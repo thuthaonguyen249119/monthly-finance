@@ -60,6 +60,24 @@ Làm **hai bộ**: DEV (dữ liệu giả) trước, PROD sau cùng.
    - **Dán tay (dễ):** tạo từng file `.gs` đúng tên và dán nội dung trong thư mục `apps-script/`.
    - **clasp (ít sai khi cập nhật):** cần cài Node.js trên máy. AI hướng dẫn theo tài liệu clasp hiện hành. Không commit `.clasprc.json`.
 
+### Phần 4.1. Spike kết nối (task T-103)
+Dùng project `PFH-DEV-API`. Bản thử **không đọc, không ghi dữ liệu nào**, chưa cần Google Sheet.
+
+1. Trong trình soạn thảo Apps Script: **Project Settings** (bánh răng) → tích **Show "appsscript.json" manifest file in editor**.
+2. Quay lại **Editor**. Mở `appsscript.json`, xóa hết, dán nội dung file `apps-script/appsscript.json` trong repo. **Save**.
+3. Đổi tên file `Code.gs` thành `Main` (hoặc tạo file `Main`), xóa hết, dán nội dung `apps-script/Main.gs`. **Save**.
+4. **Deploy → New deployment** → bánh răng **Select type → Web app**.
+   - Description: `T-103 spike`
+   - Execute as: **Me**
+   - Who has access: **Anyone** (gồm cả người không đăng nhập; đây là quyết định ADR-003 đã duyệt). Ai biết URL cũng gửi được yêu cầu, nhưng bản thử chỉ trả lại tin nhắn, không có dữ liệu.
+5. **Deploy**. Nếu Google hỏi cấp quyền, chỉ đồng ý khi đúng là project của bạn.
+6. Sao chép **Web app URL** (kết thúc bằng `/exec`). URL này không phải bí mật (ARCHITECTURE 13.1) và sẽ nằm trong `web/config.js` công khai.
+7. Mở URL đó trong trình duyệt. Đúng khi: thấy dòng JSON có `"status":"alive"`, **không** có dữ liệu nào khác.
+8. Gửi URL `/exec` cho AI. AI điền vào `web/config.js`; sau khi merge và Pages cập nhật, mở trang app và bấm:
+   - **Kiểm tra kết nối** → phải hiện `ĐẠT: nhận được JSON thành công.`
+   - **Thử gửi yêu cầu sai** → phải hiện `ĐẠT: máy chủ trả JSON lỗi đúng cách.` với mã `VALIDATION_ERROR`.
+   Làm trên **Chrome máy tính** và **trình duyệt điện thoại** (mở bằng Safari/Chrome, không mở trong app chat). Gửi lại kết quả (chép chữ trong khung kết quả).
+
 ## Phần 5. Đặt mật khẩu đăng nhập app (task T-104)
 Không cần Google Cloud Console hay OAuth Client ID (đăng nhập bằng mật khẩu, D-12).
 
